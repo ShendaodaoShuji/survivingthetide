@@ -277,6 +277,20 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .linkbtn{display:block;margin:0 auto 6px;padding:2px;background:none;border:none;cursor:pointer;
  font-family:inherit;font-size:10px;color:#7a8798;text-decoration:underline}
 .linkbtn:active{color:#ff8c4a}
+/* 登录 / 注册 */
+.auth-h{font-size:13px;color:#f0e6d8;letter-spacing:.1em;margin:2px 0 12px;text-align:center}
+.auth-av{display:flex;align-items:center;justify-content:center;gap:12px;margin:2px 0 10px}
+.auth-av .pfAv{width:64px;height:64px}
+.auth-msg{min-height:14px;margin:8px 0 2px;font-size:10px;text-align:center;color:#fca5a5}
+.auth-msg.ok{color:#86efac}
+/* 矿脉列表 */
+.map-row{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;margin-bottom:6px;
+ background:rgba(0,0,0,.2);border:1px solid transparent}
+.map-row.cur{border-color:rgba(255,140,74,.45);background:rgba(255,140,74,.1)}
+.map-nm{flex:1;min-width:0;text-align:left}
+.map-nm b{display:block;font-size:11.5px;color:#eef0ea;font-weight:500}
+.map-nm span{display:block;font-size:9px;color:#7a8798;margin-top:2px}
+.map-row .sbtn{padding:6px 10px;font-size:10.5px}
 .diag-row{font-size:10.5px;line-height:1.75;color:#b6bfcd;text-align:left}
 .diag-row.ok{color:#86efac}
 .diag-row.bad{color:#fca5a5}
@@ -318,7 +332,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 <body>
 <canvas id="cv"></canvas>
 <div id="hud">
-  <div class="s" style="--c:#d4649a"><i>◆ 源能矿</i><b><span id="vOre">0</span>/20</b><u><span id="bOre" style="width:0"></span></u></div>
+  <div class="s" style="--c:#d4649a"><i>◆ 源能矿</i><b><span id="vOre">0</span>/<span id="vOreMax">20</span></b><u><span id="bOre" style="width:0"></span></u></div>
   <div class="s" style="--c:#ef4444"><i>♥ 生命</i><b id="vHp">100</b><u><span id="bHp" style="width:100%"></span></u></div>
   <div class="s" style="--c:#4ade80"><i>◉ 氧气</i><b id="vOxy">100</b><u><span id="bOxy" style="width:100%"></span></u></div>
   <div class="s" style="--c:#9b7dff"><i>⚡ 潮汐</i><b id="vTide">30</b><u><span id="bTide" style="width:0"></span></u></div>
@@ -359,23 +373,25 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
     <section class="hv" id="viewMine">
       <div class="hero">
         <h1>潮汐求生</h1>
-        <p>迦太基-7 · 萤火级矿工 · 第 7 轮地表采集</p>
+        <p id="mapLine">迦太基-7 · 需交 20 矿撤离</p>
       </div>
       <div class="brief">
         你是<b>迦太基-7</b>的萤火级矿工，今天轮到你外出采集源能矿。<br><br>
-        <span class="v">◆ 目标</span>：采集 <b>20 颗</b>源能矿，返回撤离点<br>
+        <span class="v">◆ 目标</span>：采集 <b id="briefGoal">20</b> 颗源能矿，返回撤离点<br>
         <span class="t">⚡ 潮汐</span>：有<b>来向</b>，会持续扣血<br>
         <span class="c">🛡 掩体</span>：躲到潮汐来向的<b>背面</b>（残墙后）伤害大减<br>
+        <span class="c">⚡ 冲刺</span>：外骨骼供能，<b>局内不自动恢复</b>，下次下矿回满<br>
         <span class="c">◉ 氧气</span>：行动缓慢耗氧，冲刺更快，<b>氧气罐</b>可补充
       </div>
       <div class="hts">
         <div class="ht"><b>WASD / 方向键</b><span>电脑端移动</span></div>
         <div class="ht"><b>⛏ 采集</b><span>点按采矿，拿到枪后长按连射</span></div>
-        <div class="ht"><b>⚡ 冲刺</b><span>爆发加速 · 3 格充能自动恢复</span></div>
+        <div class="ht"><b>⚡ 冲刺</b><span>外骨骼供能 · 局内不回复</span></div>
         <div class="ht"><b>🫧 氧气罐</b><span>地表拾取，随时补充 +45%</span></div>
       </div>
+      <button class="btn ghost" id="btnMine">矿脉选择</button>
       <button class="btn" id="btnGo">开始任务</button>
-      <p class="hint">撤离成功要上交 20 矿，超出的部分才进矿仓；撤离失败则矿石全部遗失。</p>
+      <p class="hint" id="mineHint">撤离成功要上交 20 矿，超出的部分才进矿仓；撤离失败则矿石全部遗失。</p>
     </section>
 
     <section class="hv" id="viewShop" hidden>
@@ -391,47 +407,87 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
     </section>
 
     <section class="hv" id="viewMe" hidden>
-      <div class="sec-h">我的 <span>矿工档案</span></div>
-      <div class="pf" id="pfCard">
-        <div class="pfAvWrap">
-          <span class="pfAv" id="pfAv"><span class="ini" id="pfIni">矿</span></span>
-          <span class="pfCam">✎</span>
+      <div class="sec-h">我的 <span id="meSub">矿工档案</span></div>
+
+      <div id="authBox">
+        <div id="authLogin">
+          <div class="auth-h">登录矿工账号</div>
+          <div class="field">
+            <label>名称 · ACCOUNT</label>
+            <div class="row"><input id="auName" maxlength="16" autocomplete="username" placeholder="账号名称"></div>
+          </div>
+          <div class="field">
+            <label>密码 · PASSWORD</label>
+            <div class="row"><input id="auPass" type="password" maxlength="32" autocomplete="current-password" placeholder="密码"></div>
+          </div>
+          <button class="btn" id="auLogin">登录</button>
+          <button class="btn ghost" id="auToReg">注册新账号</button>
+          <div class="auth-msg" id="auMsg"></div>
         </div>
-        <div class="pfMeta">
-          <b id="pfName">无名矿工</b>
-          <span id="pfTip">点击头像或昵称修改档案</span>
+
+        <div id="authReg" hidden>
+          <div class="auth-h">注册矿工账号</div>
+          <div class="auth-av">
+            <span class="pfAv" id="auAv"><span class="ini" id="auIni">矿</span></span>
+            <button class="sbtn" id="auAvBtn">上传头像</button>
+          </div>
+          <input type="file" id="avReg" accept="image/*" hidden>
+          <div class="field">
+            <label>昵称 · NICKNAME</label>
+            <div class="row"><input id="auNick" maxlength="12" placeholder="矿工代号"></div>
+          </div>
+          <div class="field">
+            <label>名称 · ACCOUNT</label>
+            <div class="row"><input id="auName2" maxlength="16" autocomplete="username" placeholder="登录用名称"></div>
+          </div>
+          <div class="field">
+            <label>密码 · PASSWORD</label>
+            <div class="row"><input id="auPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="至少 4 位"></div>
+          </div>
+          <button class="btn" id="auReg">注册并登录</button>
+          <button class="btn ghost" id="auBack">返回登录</button>
+          <div class="auth-msg" id="auMsg2"></div>
         </div>
       </div>
-      <input type="file" id="avIn" accept="image/*" hidden>
 
-      <div class="pf-id">
-        <div><span>工号 · MINER ID</span><b id="pfMinerId">MINER-000000-000000</b></div>
-        <button class="sbtn" id="pfCopyId">复制</button>
-      </div>
-
-      <div class="wealth">
-        <div class="wealthL">
-          <span>矿石余额 · ORE BALANCE</span>
-          <b><span id="pfOreN">0</span><em>矿</em></b>
+      <div id="profileBox" hidden>
+        <div class="pf" id="pfCard">
+          <div class="pfAvWrap">
+            <span class="pfAv" id="pfAv"><span class="ini" id="pfIni">矿</span></span>
+            <span class="pfCam">✎</span>
+          </div>
+          <div class="pfMeta">
+            <b id="pfName">无名矿工</b>
+            <span id="pfTip">点击头像或昵称修改档案</span>
+          </div>
         </div>
-        <div class="wealthR">
-          累计采集 <b id="pfMined">0</b><br>
-          单次最高 <b id="pfBest">0</b><br>
-          镐子 <b id="pfPickNm">拾荒镐</b>
+        <input type="file" id="avIn" accept="image/*" hidden>
+
+        <div class="pf-id">
+          <div><span>工号 · MINER ID</span><b id="pfMinerId">MINER-000000-000000</b></div>
+          <button class="sbtn" id="pfCopyId">复制</button>
         </div>
-      </div>
 
-      <div class="pstats">
-        <div><i>本月开采</i><b id="pfMonthMined">0</b></div>
-        <div><i>出动次数</i><b id="pfRuns">0</b></div>
-        <div><i>成功撤离</i><b id="pfWins">0</b></div>
-      </div>
+        <div class="wealth">
+          <div class="wealthL">
+            <span>矿石余额 · ORE BALANCE</span>
+            <b><span id="pfOreN">0</span><em>矿</em></b>
+          </div>
+          <div class="wealthR">
+            累计采集 <b id="pfMined">0</b><br>
+            单次最高 <b id="pfBest">0</b><br>
+            镐子 <b id="pfPickNm">拾荒镐</b><br>
+            零部件 <b id="pfParts">0</b>
+          </div>
+        </div>
 
-      <p class="hint">工号、昵称、头像与库存会同步到云端；好友能看到你最近一次同步的库存。</p>
-      <button class="btn ghost" id="pfSyncCloud">同步库存到云端</button>
-      <div class="cloud-state" id="pfSyncState">未同步</div>
-      <button class="linkbtn" id="pfDiag">云端自检</button>
-      <button class="btn ghost" id="btnWipe">清空本机存档</button>
+        <p class="hint">工号、昵称、头像与库存会同步到云端；好友能看到你最近一次同步的库存。</p>
+        <button class="btn ghost" id="pfSyncCloud">同步库存到云端</button>
+        <div class="cloud-state" id="pfSyncState">未同步</div>
+        <button class="linkbtn" id="pfDiag">云端自检</button>
+        <button class="btn ghost" id="btnLogout">退出登录</button>
+        <button class="btn ghost" id="btnWipe">清空本机存档</button>
+      </div>
     </section>
 
     <section class="hv" id="viewSocial" hidden>
@@ -519,6 +575,11 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
   <div class="brief" id="diagBody"></div>
   <button class="btn" id="diagClose">关闭</button>
 </div></div>
+<div class="mask" id="mMap"><div class="card">
+  <h1>矿脉选择</h1>
+  <div class="brief" id="mapList"></div>
+  <button class="btn" id="mapClose">关闭</button>
+</div></div>
 <div class="mask" id="mReq"><div class="card">
   <h1>好友申请</h1>
   <div class="brief" id="reqBody"></div>
@@ -539,9 +600,51 @@ window.onerror=function(m,s,l,c,e){
 (function(){
 var W_=3200,H_=3200;
 var ORE_GOAL=20;
+// 矿脉：每张图的小/中/大矿开采次数与掉落为上一张的 2 倍，机器人 1.5 倍
+var MAPS=[
+ {id:'c7', nm:'迦太基-7', cost:0, quota:20, scale:1, drone:1,
+  bg1:'#141b26', bg2:'#070a10', bgT1:'#1d1533',
+  grid:'rgba(255,140,74,.05)', gridT:'rgba(155,109,255,.07)',
+  wall:'#242e3d', wallLine:'#39445a',
+  vein:['#a04a78','#c85f9e','#e879b8'],
+  veinF:['rgba(160,74,120,.24)','rgba(200,95,158,.26)','rgba(232,121,184,.28)']},
+ {id:'c4', nm:'迦太基-4', cost:16, quota:20, scale:2, drone:1.5,
+  bg1:'#0f1a24', bg2:'#060a10', bgT1:'#131b33',
+  grid:'rgba(120,180,220,.05)', gridT:'rgba(120,160,255,.07)',
+  wall:'#233040', wallLine:'#3a4a60',
+  vein:['#5b7fa8','#6fa3c8','#8fd0e8'],
+  veinF:['rgba(91,127,168,.24)','rgba(111,163,200,.26)','rgba(143,208,232,.28)']},
+ {id:'r7', nm:'铁锈据点-7', cost:32, quota:30, scale:4, drone:2.25,
+  bg1:'#1d1512', bg2:'#0a0706', bgT1:'#2a1710',
+  grid:'rgba(200,120,60,.06)', gridT:'rgba(220,100,50,.08)',
+  wall:'#3a2a20', wallLine:'#5a4030',
+  vein:['#a35a32','#c47a45','#e0a060'],
+  veinF:['rgba(163,90,50,.24)','rgba(196,122,69,.26)','rgba(224,160,96,.28)']},
+ {id:'c16', nm:'迦太基-16', cost:48, quota:30, scale:8, drone:3.375,
+  bg1:'#170f26', bg2:'#080610', bgT1:'#241436',
+  grid:'rgba(160,120,255,.05)', gridT:'rgba(190,120,255,.08)',
+  wall:'#302542', wallLine:'#4a3a63',
+  vein:['#6f5aa8','#8b6fd0','#b08ff0'],
+  veinF:['rgba(111,90,168,.24)','rgba(139,111,208,.26)','rgba(176,143,240,.28)']},
+ {id:'o1', nm:'绿洲定居点-1', cost:64, quota:30, scale:16, drone:5.0625,
+  bg1:'#0f1f18', bg2:'#060d0a', bgT1:'#122a22',
+  grid:'rgba(80,200,140,.05)', gridT:'rgba(80,220,160,.08)',
+  wall:'#233a2e', wallLine:'#3a5a48',
+  vein:['#3f8a68','#55b184','#7fe0b0'],
+  veinF:['rgba(63,138,104,.24)','rgba(85,177,132,.26)','rgba(127,224,176,.28)']}
+];
+function mapOf(id){
+  for(var i=0;i<MAPS.length;i++) if(MAPS[i].id===id) return MAPS[i];
+  return null;
+}
+function curMap(){
+  for(var i=0;i<MAPS.length;i++) if(MAPS[i].id===PROF.map) return MAPS[i];
+  return MAPS[0];
+}
+function MAPQ(){ return curMap().quota; }
 var N_VEIN=30, N_WALL=40, N_TANK=5, N_CRATE=3, N_DRONE=6;
 var HP_MAX=100, OXY_MAX=100;
-var OXY_IDLE=0.5, OXY_RUN=0.65, OXY_SPRINT=1.4;
+var OXY_IDLE=0.75, OXY_RUN=0.975, OXY_SPRINT=2.1;
 var TANK_REFILL=45;
 var TIDE_FIRST=30, TIDE_GAP_MIN=22, TIDE_GAP_MAX=32, TIDE_DUR=7;
 var TIDE_PULSE=0.4;
@@ -561,7 +664,7 @@ function g(id){return document.getElementById(id);}
 var cv=g('cv'), cx=cv.getContext('2d');
 var mc=g('mc'), mx=mc.getContext('2d');
 var EL={
-  vOre:g('vOre'),bOre:g('bOre'), vHp:g('vHp'),bHp:g('bHp'),
+  vOre:g('vOre'),vOreMax:g('vOreMax'),bOre:g('bOre'), vHp:g('vHp'),bHp:g('bHp'),
   vOxy:g('vOxy'),bOxy:g('bOxy'), vTide:g('vTide'),bTide:g('bTide'),
   tDir:g('tDir'),arr:g('arr'),tide:g('tide'),tState:g('tState'),tTime:g('tTime'),
   stick:g('stick'),nub:g('nub'),
@@ -647,10 +750,11 @@ function init(){
   saveProf();
   pendingSpawns=0; spawnTimer=0;
   cam.sh=0;
+  var m=curMap();
   var VDEF=[
-    {r:13, yield:1, need:5, c:'#a04a78', fc:'rgba(160,74,120,.24)'},
-    {r:19, yield:2, need:7, c:'#c85f9e', fc:'rgba(200,95,158,.26)'},
-    {r:26, yield:3, need:10,c:'#e879b8', fc:'rgba(232,121,184,.28)'}
+    {r:13, yield:1*m.scale, need:5*m.scale, c:m.vein[0], fc:m.veinF[0]},
+    {r:19, yield:2*m.scale, need:7*m.scale, c:m.vein[1], fc:m.veinF[1]},
+    {r:26, yield:3*m.scale, need:10*m.scale,c:m.vein[2], fc:m.veinF[2]}
   ];
   var VW8=[0.40,0.35,0.25];
   for(var i=0;i<30;i++){
@@ -667,9 +771,10 @@ function init(){
   }
   for(var m=0;m<5;m++) tanks.push({x:rnd(300,W_-300),y:rnd(300,H_-300),dead:0,ph:Math.random()*6.28});
   for(var c=0;c<3;c++) crates.push({x:rnd(400,W_-400),y:rnd(400,H_-400),dead:0,ph:Math.random()*6.28});
-  for(var d=0;d<6;d++) spawnDrone();
+  for(var d=0;d<Math.round(6*m.drone);d++) spawnDrone();
   _h.ore=-1;_h.hp=-1;_h.oxy=-1;_h.td=-1;_h.ds='';_h.cs='';_h.tk=-1;_h.tn=-1;_h.tt='';_h.sc='';_h.am=-1;
   layoutStick();
+  EL.vOreMax.textContent=MAPQ();
   EL.bSpr.className='ab spr';EL.sprN.textContent=p.sMax;
   EL.bO2.className='ab o2';EL.o2N.textContent=p.tanks;
   EL.actN.textContent='采集';
@@ -685,8 +790,24 @@ function spawnDrone(){
          : r<0.82?{r:16,hp:40,spd:104,ag:310,dm:7,c:'#f97316'}
                 :{r:23,hp:56,spd:60, ag:390,dm:12,c:'#dc2626'};
   s.x=x;s.y=y;s.mhp=s.hp;s.cd=0;s.fl=0;s.st=0;s.hpT=0;s.rm=Math.random()*6.28;s.dead=0;
+  s.tier = r<0.45?0:(r<0.82?1:2);
   s.vx=0;s.vy=0;
   drones.push(s);
+}
+// 击杀掉落零部件：小 0~1、中 1~3、大 3~5，约 75% 概率掉落
+function dropParts(tier){
+  if(Math.random()>0.75) return 0;
+  var lo=[0,1,3][tier]||0, hi=[1,3,5][tier]||1;
+  return lo+Math.floor(Math.random()*(hi-lo+1));
+}
+function addParts(tier,x,y){
+  var n=dropParts(tier);
+  if(n<=0) return 0;
+  PROF.parts=(PROF.parts||0)+n;
+  saveProf();
+  toast('+'+n+' 零部件','#fbbf24');
+  for(var i=0;i<6;i++) addP({x:x,y:y,vx:rnd(-2,2),vy:rnd(-2,2),life:26,c:'#fbbf24',s:2});
+  return n;
 }
 function hitRect(r,x,y,cr){
   var nx=Math.max(r.x,Math.min(x,r.x+r.w)), ny=Math.max(r.y,Math.min(y,r.y+r.h));
@@ -820,6 +941,7 @@ bindBtn(EL.bSpr,function(){
   if(p.sT>0) return;
   if(p.sCh<=0){toast('冲刺已耗尽','#ef4444');return;}
   p.sOn=true;p.sT=SPRINT_DUR;p.sCh--;p.sCd=SPRINT_CD;syncSpr();
+  if(p.sCh===0) toast('外骨骼耗尽 · 下次下矿回满','#fbbf24');
   for(var i=0;i<8;i++) addP({x:p.x,y:p.y,vx:-Math.cos(p.face)*2,vy:-Math.sin(p.face)*2,life:20,c:'#4ade80',s:2});
 },function(){p.sOn=false;syncSpr();},true);
 bindBtn(EL.bAct,function(){ doAct(); });
@@ -867,6 +989,7 @@ function doMine(){
       hitD.dead=1;
       var idx=drones.indexOf(hitD); if(idx>=0) drones.splice(idx,1);
       p.kills++;
+      addParts(hitD.tier,hitD.x,hitD.y);
       for(var z2=0;z2<20;z2++) addP({x:hitD.x,y:hitD.y,vx:rnd(-5,5),vy:rnd(-5,5),life:40,c:hitD.c,s:3});
       pendingSpawns++;
     }
@@ -888,7 +1011,7 @@ function doMine(){
     p.ore += best.yield;
     for(var k=0;k<14;k++) addP({x:best.x,y:best.y,vx:rnd(-4,4),vy:rnd(-4,4),life:36,c:best.col,s:3});
     toast('+'+best.yield+' '+['小型','中型','大型'][best.g], best.col);
-    if(p.ore>=ORE_GOAL) toast('目标达成！返回撤离点','#4ade80');
+    if(p.ore>=MAPQ()) toast('目标达成！返回撤离点','#4ade80');
   }
 }
 function doShoot(){
@@ -924,14 +1047,14 @@ function useTank(){
 function pause(){
   if(state===S_PLAY){
     state=S_PAUSE;
-    EL.pauTxt.innerHTML='源能矿 <b>'+p.ore+'</b> / '+ORE_GOAL+'<br>生命 <b>'+Math.round(p.hp)+'</b><br>氧气 <b>'+Math.round(p.oxy)+'%</b><br>氧气罐 <b>'+p.tanks+'</b><br>存活 <b>'+Math.floor(gtime)+'</b> 秒<br>矿仓余额 <b>'+PROF.ore+'</b>';
+    EL.pauTxt.innerHTML='源能矿 <b>'+p.ore+'</b> / '+MAPQ()+'<br>生命 <b>'+Math.round(p.hp)+'</b><br>氧气 <b>'+Math.round(p.oxy)+'%</b><br>氧气罐 <b>'+p.tanks+'</b><br>存活 <b>'+Math.floor(gtime)+'</b> 秒<br>矿仓余额 <b>'+PROF.ore+'</b>';
     EL.mPau.className='mask on';
   } else if(state===S_PAUSE){ state=S_PLAY; EL.mPau.className='mask'; }
 }
 function end(win){
   state=S_END;
   // 矿仓结算：撤离成功需上交 20 矿，只有超出的部分入仓；失败/放弃则全部遗失
-  var gain = win ? Math.max(0, p.ore-ORE_GOAL) : 0;
+  var gain = win ? Math.max(0, p.ore-MAPQ()) : 0;
   PROF.ore += gain;
   PROF.runs++;
   if(win) PROF.wins++;
@@ -948,7 +1071,7 @@ function end(win){
   EL.eKill.textContent=p.kills; EL.eTide.textContent=nTide;
   EL.eBank.className='bankline'+(win?'':' lose');
   EL.eBank.innerHTML = win
-    ? '◆ 撤离成功 · 上交 <b>'+ORE_GOAL+'</b> 矿，矿仓 <b>+'+gain+'</b>，当前余额 <b>'+PROF.ore+'</b>'
+    ? '◆ 撤离成功 · 上交 <b>'+MAPQ()+'</b> 矿，矿仓 <b>+'+gain+'</b>，当前余额 <b>'+PROF.ore+'</b>'
     : '◆ 撤离失败 · 矿石全部遗失，矿仓未增加（当前余额 <b>'+PROF.ore+'</b>）';
   EL.mEnd.className='mask on';
 }
@@ -994,10 +1117,8 @@ function update(dt){
   if(holdT<0)holdT=0;
   for(var i=toasts.length-1;i>=0;i--){toasts[i].life-=1;if(toasts[i].life<=0)toasts.splice(i,1);}
   if(p.sT>0){ p.sT-=dt; if(p.sT<=0){p.sT=0;p.sOn=false;syncSpr();} }
-  if(p.sCh<p.sMax){
-    p.sCd-=dt;
-    if(p.sCd<=0){p.sCd=SPRINT_CD;p.sCh=Math.min(p.sMax,p.sCh+1);syncSpr();}
-  }
+  // 外骨骼：冲刺充能局内不自动恢复，下次下矿回满
+
   if(_activeBtn){
     holdT-=dt;
     if(holdT<=0){
@@ -1059,7 +1180,7 @@ function update(dt){
       cam.sh=7;
     }
   }
-  if(p.ore>=ORE_GOAL && Math.hypot(exit.x-p.x,exit.y-p.y)<exit.r){end(true);return;}
+  if(p.ore>=MAPQ() && Math.hypot(exit.x-p.x,exit.y-p.y)<exit.r){end(true);return;}
   var k;
   for(k=0;k<tanks.length;k++){
     var tk=tanks[k]; if(tk.dead)continue; tk.ph+=.05;
@@ -1110,6 +1231,7 @@ function update(dt){
         for(var q=0;q<5;q++) addP({x:s.x,y:s.y,vx:rnd(-2,2),vy:rnd(-2,2),life:14,c:s.c,s:2});
         if(dr.hp<=0 && !dr.dead){
           dr.dead=1;drones.splice(di,1);p.kills++;
+          addParts(dr.tier,dr.x,dr.y);
           for(var q2=0;q2<20;q2++) addP({x:dr.x,y:dr.y,vx:rnd(-5,5),vy:rnd(-5,5),life:40,c:dr.c,s:3});
           pendingSpawns++;
         }
@@ -1147,6 +1269,7 @@ function tideHitDrones(dt){
       d.dead=1;
       drones.splice(i,1);
       p.kills++;
+      addParts(d.tier,d.x,d.y);
       for(var k=0;k<22;k++) addP({x:d.x,y:d.y,vx:rnd(-5,5),vy:rnd(-5,5),life:40,c:'#9b7dff',s:3});
       pendingSpawns++;
       toast('无人机被潮汐摧毁','#9b7dff');
@@ -1213,31 +1336,32 @@ function render(dt){
   if(cam.sh>0){cam.x+=rnd(-cam.sh,cam.sh);cam.y+=rnd(-cam.sh,cam.sh);}
   var L=-cam.x-60, T=-cam.y-60, R=L+VW+120, B=T+VH+120;
   function vis(x,y,m){m=m||0;return x>=L-m&&x<=R+m&&y>=T-m&&y<=B+m;}
-  var k=(tOn?'1':'0');
+  var MM=curMap();
+  var k=MM.id+(tOn?'1':'0');
   if(bgK!==k){
     bgK=k;
     bgC=cx.createLinearGradient(0,0,0,VH);
-    bgC.addColorStop(0,tOn?'#1d1533':'#141b26');
-    bgC.addColorStop(1,'#070a10');
+    bgC.addColorStop(0,tOn?MM.bgT1:MM.bg1);
+    bgC.addColorStop(1,MM.bg2);
   }
   cx.fillStyle=bgC;cx.fillRect(0,0,VW,VH);
   cx.save();cx.translate(cam.x,cam.y);
-  cx.strokeStyle=tOn?'rgba(155,109,255,.07)':'rgba(255,140,74,.05)';
+  cx.strokeStyle=tOn?MM.gridT:MM.grid;
   cx.lineWidth=1;cx.beginPath();
   var g0=80,i;
   for(i=Math.floor(L/g0)*g0;i<=R;i+=g0){cx.moveTo(i,T);cx.lineTo(i,B);}
   for(i=Math.floor(T/g0)*g0;i<=B;i+=g0){cx.moveTo(L,i);cx.lineTo(R,i);}
   cx.stroke();
-  cx.strokeStyle='#2a3445';cx.lineWidth=5;
+  cx.strokeStyle=MM.wallLine;cx.lineWidth=5;
   cx.strokeRect(0,0,W_,H_);
   for(i=0;i<walls.length;i++){
     var w=walls[i];
     if(!vis(w.x+w.w/2,w.y+w.h/2,Math.max(w.w,w.h)/2))continue;
-    cx.fillStyle='#242e3d';cx.fillRect(w.x,w.y,w.w,w.h);
-    cx.strokeStyle='#39445a';cx.lineWidth=1;cx.strokeRect(w.x,w.y,w.w,w.h);
+    cx.fillStyle=MM.wall;cx.fillRect(w.x,w.y,w.w,w.h);
+    cx.strokeStyle=MM.wallLine;cx.lineWidth=1;cx.strokeRect(w.x,w.y,w.w,w.h);
     cx.fillStyle='rgba(255,255,255,.03)';cx.fillRect(w.x+3,w.y+3,w.w-6,w.h*.3);
   }
-  var ready=(p.ore>=ORE_GOAL);
+  var ready=(p.ore>=MAPQ());
   var ep=Math.sin(gtime*2.4)*4;
   cx.fillStyle= ready?'#4ade80':'#475569';
   cx.beginPath();cx.arc(exit.x,exit.y,25,0,6.283);cx.fill();
@@ -1246,7 +1370,7 @@ function render(dt){
   cx.beginPath();cx.arc(exit.x,exit.y,50+ep*1.3,0,6.283);cx.lineWidth=1;cx.stroke();
   cx.textAlign='center';cx.font='700 12px monospace';
   cx.fillStyle=ready?'#4ade80':'#94a3b8';
-  cx.fillText(ready?'撤离点 EXFIL · 可撤离':'撤离点 EXFIL · 需 20 矿',exit.x,exit.y+66);
+  cx.fillText(ready?'撤离点 EXFIL · 可撤离':('撤离点 EXFIL · 需 '+MAPQ()+' 矿'),exit.x,exit.y+66);
   for(i=0;i<tanks.length;i++){
     var tk=tanks[i];if(tk.dead||!vis(tk.x,tk.y,40))continue;
     cx.fillStyle='rgba(155,125,255,.25)';rr(tk.x-12,tk.y-16,24,32,7);
@@ -1476,7 +1600,7 @@ function drawMini(dt){
     mx.fillStyle='#9b7dff';mx.fillRect(P+tanks[i].x*sc-1.5,P+tanks[i].y*sc-1.5,3,3);}
   for(i=0;i<crates.length;i++){if(crates[i].dead)continue;
     mx.fillStyle='#fbbf24';mx.fillRect(P+crates[i].x*sc-1.5,P+crates[i].y*sc-1.5,3,3);}
-  mx.strokeStyle=(p.ore>=ORE_GOAL)?'#4ade80':'#64748b';mx.lineWidth=1.2;
+  mx.strokeStyle=(p.ore>=MAPQ())?'#4ade80':'#64748b';mx.lineWidth=1.2;
   mx.beginPath();mx.arc(P+exit.x*sc,P+exit.y*sc,3.5,0,6.283);mx.stroke();
   for(i=0;i<drones.length;i++){var d=drones[i];
     mx.fillStyle=d.c;mx.fillRect(P+d.x*sc-1.5,P+d.y*sc-1.5,3,3);}
@@ -1485,7 +1609,7 @@ function drawMini(dt){
   mx.restore();
 }
 function syncHud(){
-  if(p.ore!==_h.ore){_h.ore=p.ore;EL.vOre.textContent=p.ore;EL.bOre.style.width=(p.ore/ORE_GOAL*100)+'%';}
+  if(p.ore!==_h.ore){_h.ore=p.ore;EL.vOre.textContent=p.ore;EL.bOre.style.width=Math.min(100,(p.ore/MAPQ()*100))+'%';}
   var hp=Math.round(p.hp);
   if(hp!==_h.hp){_h.hp=hp;EL.vHp.textContent=hp;EL.bHp.style.width=(p.hp/HP_MAX*100)+'%';}
   var ox=Math.round(p.oxy);
@@ -1572,7 +1696,7 @@ var CARRY=[
   {id:'tank', nm:'氧气罐', price:16, max:3, icon:'tank',
    ds:'每局自动携带；使用后永久减少一个。'},
   {id:'exo', nm:'外骨骼', price:16, max:3, icon:'exo',
-   ds:'每局免费携带；每个让冲刺次数上限 +1。'}
+   ds:'每局免费携带；每个让冲刺次数上限 +1；局内不回复，下次下矿回满。'}
 ];
 
 var MAG={pistol:10, rifle:6};
@@ -1581,7 +1705,7 @@ var PROF={nick:'无名矿工',avatar:'',ore:0,skins:['ember'],skin:'ember',
           pickBuy:{},pendingPick:'',
           bp:{},bpBuy:{},pendingWeapon:'',
           carry:{tank:0,exo:0},
-          runs:0,wins:0,mined:0,best:0,
+          runs:0,wins:0,mined:0,best:0,parts:0,map:'c7',unlockedMaps:['c7'],
           month:'',monthMined:0,
           playerId:'',rank:0,syncedScore:-1,syncedNick:'',syncedAvatarSig:'',syncedAt:0,syncedMonth:'',
           minerId:'',avatarUrl:'',uploadedAvatarSig:'',cloudSyncedAt:0};
@@ -1685,9 +1809,139 @@ function hToast(msg,col){
   if(_htT) clearTimeout(_htT);
   _htT=setTimeout(function(){ el.className=''; },1900);
 }
+/* ---------- 本地账号系统（注册 / 登录） ---------- */
+var ACC_KEY='wt_accounts_v1', SESS_KEY='wt_session_v1', AUTH_MIG='wt_auth_migrated_v1';
+var _accounts=null,_user='',_regAvatar='';
+function defaultProfile(){
+  return {nick:'无名矿工',avatar:'',ore:0,skins:['ember'],skin:'ember',
+          picks:['p1'],pick:'p1',pickBuy:{},pendingPick:'',
+          bp:{},bpBuy:{},pendingWeapon:'',carry:{tank:0,exo:0},
+          runs:0,wins:0,mined:0,best:0,parts:0,map:'c7',unlockedMaps:['c7'],
+          month:'',monthMined:0,
+          playerId:'',rank:0,syncedScore:-1,syncedNick:'',syncedAvatarSig:'',syncedAt:0,syncedMonth:'',
+          minerId:'',avatarUrl:'',uploadedAvatarSig:'',cloudSyncedAt:0};
+}
+function applyProfile(data){
+  PROF=defaultProfile();
+  if(data&&typeof data==='object'){
+    for(var k in PROF){ if(data[k]!==undefined) PROF[k]=data[k]; }
+  }
+  if(!PROF.carry) PROF.carry={tank:0,exo:0};
+  if(!PROF.unlockedMaps||!PROF.unlockedMaps.length) PROF.unlockedMaps=['c7'];
+}
+function loadAccounts(){
+  try{ _accounts=JSON.parse(localStorage.getItem(ACC_KEY)||'{}')||{}; }catch(e){ _accounts={}; }
+}
+function saveAccounts(){
+  try{ localStorage.setItem(ACC_KEY,JSON.stringify(_accounts)); }
+  catch(e){ hToast('账号写入失败：本地存储不足','#ef4444'); }
+}
+function saltHex(){
+  var s='';
+  for(var i=0;i<16;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)];
+  return s;
+}
+function hashPass(name,pass,salt){
+  var str=name+'|'+salt+'|'+pass;
+  try{
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){
+      return crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)).then(function(buf){
+        var out='',a=new Uint8Array(buf);
+        for(var i=0;i<a.length;i++) out+=('0'+a[i].toString(16)).slice(-2);
+        return out;
+      });
+    }
+  }catch(e){}
+  var hv=5381;
+  for(var j=0;j<str.length;j++) hv=((hv<<5)+hv+str.charCodeAt(j))|0;
+  return Promise.resolve('f'+(hv>>>0).toString(16));
+}
+function authMsg(id,text,kind){
+  var el=g(id); if(!el) return;
+  el.textContent=text||'';
+  el.className='auth-msg'+(kind==='ok'?' ok':'');
+}
+function showAuth(which){
+  var login=g('authLogin'), reg=g('authReg');
+  if(login){ if(which==='reg') login.setAttribute('hidden',''); else login.removeAttribute('hidden'); }
+  if(reg){ if(which==='reg') reg.removeAttribute('hidden'); else reg.setAttribute('hidden',''); }
+}
+function readAvatarFile(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var im=new Image();
+    im.onload=function(){
+      var S=176,c=document.createElement('canvas');c.width=S;c.height=S;
+      var ct=c.getContext('2d');ct.fillStyle='#141b26';ct.fillRect(0,0,S,S);
+      var iw=im.width,ih=im.height,side=Math.min(iw,ih);
+      if(!side) return;
+      ct.save();ct.beginPath();ct.arc(S/2,S/2,S/2,0,6.283);ct.clip();
+      ct.drawImage(im,(iw-side)/2,(ih-side)/2,side,side,0,0,S,S);ct.restore();
+      try{ cb(c.toDataURL('image/jpeg',0.84)); }catch(e){}
+    };
+    im.onerror=function(){ hToast('图片读取失败','#ef4444'); };
+    im.src=fr.result;
+  };
+  fr.onerror=function(){ hToast('图片读取失败','#ef4444'); };
+  fr.readAsDataURL(file);
+}
+function doLogin(){
+  var name=(g('auName').value||'').trim();
+  var pass=(g('auPass').value||'');
+  var acc=_accounts&&_accounts[name];
+  if(!acc){ authMsg('auMsg','名称或密码不正确'); return; }
+  hashPass(name,pass,acc.salt).then(function(h){
+    if(h!==acc.hash){ authMsg('auMsg','名称或密码不正确'); return; }
+    _user=name;
+    try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
+    applyProfile(acc.data);
+    ensurePlayerId(); ensureMinerId(); ensureMonth();
+    saveProf(); renderMe(); updateMapLine();
+    hToast('登录成功','#4ade80');
+    syncPlayerCloud();
+  });
+}
+function doRegister(){
+  var name=(g('auName2').value||'').trim();
+  var nick=(g('auNick').value||'').trim();
+  var pass=(g('auPass2').value||'');
+  if(!/^[\w\u4e00-\u9fa5-]{2,16}$/.test(name)){ authMsg('auMsg2','名称需 2-16 位字母 / 数字 / 中文'); return; }
+  if(_accounts[name]){ authMsg('auMsg2','该名称已被注册'); return; }
+  if(!nick){ authMsg('auMsg2','请填写昵称'); return; }
+  if(pass.length<4){ authMsg('auMsg2','密码至少 4 位'); return; }
+  var s=saltHex();
+  hashPass(name,pass,s).then(function(h){
+    var fresh=defaultProfile();
+    fresh.nick=nick.slice(0,12);
+    if(_regAvatar) fresh.avatar=_regAvatar;
+    _accounts[name]={name:name,nick:fresh.nick,avatar:fresh.avatar,salt:s,hash:h,data:fresh,created:Date.now()};
+    saveAccounts();
+    _user=name;
+    try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
+    applyProfile(fresh);
+    ensurePlayerId(); ensureMinerId(); ensureMonth();
+    saveProf(); renderMe(); updateMapLine();
+    authMsg('auMsg2','注册成功，已登录','ok');
+    hToast('注册成功','#4ade80');
+    syncPlayerCloud();
+  });
+}
+function logout(){
+  try{ saveProf(); }catch(e){}
+  try{ localStorage.removeItem(SESS_KEY); }catch(e){}
+  location.reload();
+}
 function saveProf(){
   try{ localStorage.setItem(LS_KEY,JSON.stringify(PROF)); }
   catch(e){ hToast('存档写入失败：本地存储空间不足','#ef4444'); }
+  if(_user&&_accounts&&_accounts[_user]){
+    try{
+      _accounts[_user].data=JSON.parse(JSON.stringify(PROF));
+      _accounts[_user].nick=PROF.nick;
+      _accounts[_user].avatar=PROF.avatar||'';
+      saveAccounts();
+    }catch(e){}
+  }
 }
 function loadProf(){
   var raw=null;
@@ -1745,6 +1999,11 @@ function loadProf(){
   }
   PROF.runs=Math.max(0,o.runs|0); PROF.wins=Math.max(0,o.wins|0);
   PROF.mined=Math.max(0,o.mined|0); PROF.best=Math.max(0,o.best|0);
+  PROF.parts=Math.max(0,o.parts|0);
+  if(typeof o.map==='string'&&mapOf(o.map)) PROF.map=o.map;
+  if(Object.prototype.toString.call(o.unlockedMaps)==='[object Array]'){
+    for(var mi=0;mi<o.unlockedMaps.length;mi++){ if(mapOf(o.unlockedMaps[mi])&&PROF.unlockedMaps.indexOf(o.unlockedMaps[mi])<0) PROF.unlockedMaps.push(o.unlockedMaps[mi]); }
+  }
   if(typeof o.playerId==='string'&&UUID_RE.test(o.playerId)) PROF.playerId=o.playerId.toLowerCase();
   PROF.rank=Math.max(0,o.rank|0);
   PROF.syncedScore=typeof o.syncedScore==='number'?o.syncedScore:-1;
@@ -1978,22 +2237,18 @@ function wipeAccount(){
   var oldMiner=PROF.minerId, oldPlayer=PROF.playerId;
   var resetLocal=function(cloudOk){
     try{ localStorage.removeItem(LS_KEY); }catch(e){}
-    PROF={nick:'无名矿工',avatar:'',ore:0,skins:['ember'],skin:'ember',
-          picks:['p1'],pick:'p1',bp:{},runs:0,wins:0,mined:0,best:0,
-          month:'',monthMined:0,
-          playerId:'',rank:0,syncedScore:-1,syncedNick:'',syncedAvatarSig:'',syncedAt:0,syncedMonth:'',
-          minerId:'',avatarUrl:'',uploadedAvatarSig:'',cloudSyncedAt:0};
-    ensurePlayerId();
-    ensureMinerId();
-    ensureMonth();
+    // 删除当前账号本身，回到登录界面
+    if(_user&&_accounts&&_accounts[_user]){ delete _accounts[_user]; saveAccounts(); }
+    _user='';
+    try{ localStorage.removeItem(SESS_KEY); }catch(e){}
+    PROF=defaultProfile();
     renderMe(); renderShop(); syncMoney();
     setLbState('','');
     setCloudState(cloudOk?'ok':'err',cloudOk?'云端档案已删除':'云端删除失败');
     var list=g('lbList'); if(list) list.innerHTML='<div class="lb-empty">加载中…</div>';
     _friendsData=null;
     renderFriends();
-    hToast(cloudOk?'存档已清空，云端账号已删除':'本地已清空，云端删除失败','#fbbf24');
-    if(cloudOk) syncPlayerCloud(); // 用新工号重新注册一个空档案
+    hToast(cloudOk?'账号已删除，云端档案已清理':'本地账号已删除，云端清理失败','#fbbf24');
   };
   if(typeof fetch!=='function'||!oldMiner){ resetLocal(false); return; }
   setCloudState('','正在删除云端档案…');
@@ -2010,7 +2265,65 @@ function wipeAccount(){
   });
 }
 
+/* ---------- 矿脉选择 ---------- */
+function updateMapLine(){
+  var m=curMap();
+  var el=g('mapLine'); if(el) el.textContent=m.nm+' · 需交 '+m.quota+' 矿撤离';
+  var bg=g('briefGoal'); if(bg) bg.textContent=m.quota;
+  var h=g('mineHint'); if(h) h.textContent='撤离成功要上交 '+m.quota+' 矿，超出的部分才进矿仓；撤离失败则矿石全部遗失。';
+}
+function renderMapList(){
+  var box=g('mapList'); if(!box) return;
+  box.innerHTML='';
+  MAPS.forEach(function(m){
+    var owned=PROF.unlockedMaps.indexOf(m.id)>=0;
+    var row=document.createElement('div');
+    row.className='map-row'+(PROF.map===m.id?' cur':'');
+    var nm=document.createElement('div'); nm.className='map-nm';
+    var b=document.createElement('b'); b.textContent=m.nm+(PROF.map===m.id?' · 当前':'');
+    var sp=document.createElement('span');
+    sp.textContent='需交 '+m.quota+' 矿 · 矿量 ×'+m.scale+' · 无人机 ×'+m.drone;
+    nm.appendChild(b); nm.appendChild(sp);
+    var btn=document.createElement('button'); btn.className='sbtn';
+    if(PROF.map===m.id){ btn.textContent='已选择'; btn.disabled=true; }
+    else if(owned){ btn.textContent='选择'; btn.addEventListener('click',function(){ selectMap(m); }); }
+    else {
+      btn.textContent=m.cost+' 矿解锁';
+      if(PROF.ore<m.cost) btn.style.opacity='.6';
+      btn.addEventListener('click',function(){ unlockMap(m); });
+    }
+    row.appendChild(nm); row.appendChild(btn); box.appendChild(row);
+  });
+}
+function unlockMap(m){
+  if(PROF.ore<m.cost){ hToast('矿仓不足，还差 '+(m.cost-PROF.ore)+' 矿','#ef4444'); return; }
+  PROF.ore-=m.cost;
+  PROF.unlockedMaps.push(m.id);
+  PROF.map=m.id;
+  saveProf(); syncMoney(); renderMapList(); updateMapLine();
+  hToast('已解锁「'+m.nm+'」','#4ade80');
+}
+function selectMap(m){
+  PROF.map=m.id;
+  saveProf(); renderMapList(); updateMapLine();
+  hToast('已选择「'+m.nm+'」','#c4b5fd');
+}
+function openMapPick(){
+  renderMapList();
+  var mm=g('mMap'); if(mm) mm.className='mask on';
+}
+
 function renderMe(){
+  var authBox=g('authBox'), pBox=g('profileBox'), sub=g('meSub');
+  if(!_user){
+    if(authBox) authBox.removeAttribute('hidden');
+    if(pBox) pBox.setAttribute('hidden','');
+    if(sub) sub.textContent='登录';
+    return;
+  }
+  if(authBox) authBox.setAttribute('hidden','');
+  if(pBox) pBox.removeAttribute('hidden');
+  if(sub) sub.textContent='矿工档案';
   renderProfileAvatars();
   var nm=g('pfName'); if(nm) nm.textContent=PROF.nick;
   var ni=g('pfNick');
@@ -2018,10 +2331,8 @@ function renderMe(){
   var set=function(id,v){ var e=g(id); if(e) e.textContent=v; };
   set('pfMined',fmtNum(PROF.mined));
   set('pfBest',fmtNum(PROF.best));
-  set('pfMonthMined',fmtNum(PROF.monthMined));
-  set('pfRuns',PROF.runs);
-  set('pfWins',PROF.wins);
   set('pfPickNm',pickOf(PROF.pick).nm);
+  set('pfParts',fmtNum(PROF.parts||0));
   set('pfMinerId',ensureMinerId());
   if(PROF.cloudSyncedAt){
     setCloudState('ok','已同步 · '+timeAgo(new Date(PROF.cloudSyncedAt).toISOString()));
@@ -2108,6 +2419,7 @@ function setLbState(kind,text){
 
 // 把本机档案推到云端：score 用累计总开采量（PROF.mined）
 function syncLeaderboard(force){
+  if(!_user) return Promise.resolve(null);
   if(typeof fetch!=='function') return Promise.resolve(null);
   var nick=(PROF.nick||'').trim();
   if(!nick) return Promise.resolve(null);
@@ -2271,6 +2583,8 @@ function buildInventory(){
     pick: PROF.pick,
     bp: PROF.bp||{},
     carry: { tank: PROF.carry.tank||0, exo: PROF.carry.exo||0 },
+    parts: PROF.parts||0,
+    map: PROF.map||'c7',
     stats:{runs:PROF.runs,wins:PROF.wins,mined:PROF.mined,best:PROF.best}
   };
 }
@@ -2341,6 +2655,7 @@ function runDiag(){
 
 // 把工号 / 昵称 / 头像 / 库存推到 players 表
 function syncPlayerCloud(){
+  if(!_user) return Promise.resolve(null);
   if(typeof fetch!=='function'||_cloudBusy) return Promise.resolve(null);
   if(!PROF.nick) return Promise.resolve(null);
   var minerId=ensureMinerId();
@@ -2796,6 +3111,30 @@ function abandonRun(){
   if(diagClose) diagClose.addEventListener('click',function(){
     var m=g('mDiag'); if(m) m.className='mask';
   });
+  var btnMine=g('btnMine'); if(btnMine) btnMine.addEventListener('click',openMapPick);
+  var mapClose=g('mapClose'); if(mapClose) mapClose.addEventListener('click',function(){ g('mMap').className='mask'; });
+  var logoutBtn=g('btnLogout');
+  if(logoutBtn) logoutBtn.addEventListener('click',function(){
+    if(window.confirm('退出登录？本机账号会保留，可再次登录。')) logout();
+  });
+  var auLogin=g('auLogin'); if(auLogin) auLogin.addEventListener('click',doLogin);
+  var auToReg=g('auToReg'); if(auToReg) auToReg.addEventListener('click',function(){ showAuth('reg'); authMsg('auMsg2',''); });
+  var auBack=g('auBack'); if(auBack) auBack.addEventListener('click',function(){ showAuth('login'); });
+  var auRegBtn=g('auReg'); if(auRegBtn) auRegBtn.addEventListener('click',doRegister);
+  var auAvBtn=g('auAvBtn');
+  if(auAvBtn) auAvBtn.addEventListener('click',function(){ var f=g('avReg'); if(f) f.click(); });
+  var avReg=g('avReg');
+  if(avReg) avReg.addEventListener('change',function(e){
+    var f=(e.target.files&&e.target.files[0])||null;
+    try{ e.target.value=''; }catch(err){}
+    if(!f) return;
+    if(!/^image\//i.test(f.type)){ hToast('请选择图片文件','#ef4444'); return; }
+    readAvatarFile(f,function(data){
+      _regAvatar=data;
+      var av=g('auAv'),ini=g('auIni');
+      if(av&&ini){ av.style.backgroundImage='url("'+data+'")'; ini.style.display='none'; }
+    });
+  });
   var wipe=g('btnWipe');
   if(wipe){
     wipe.addEventListener('click',function(){
@@ -2853,17 +3192,48 @@ function abandonRun(){
   if(reqDecline) reqDecline.addEventListener('click',function(){ respondRequest(false); });
 })();
 
+loadAccounts();
+// 旧版本只有唯一账号：一次性删除（并尽力清理云端档案）
+try{
+  if(!localStorage.getItem(AUTH_MIG)){
+    var oldRaw=null;
+    try{ oldRaw=localStorage.getItem(LS_KEY); }catch(e){}
+    if(oldRaw){
+      try{
+        var oldP=JSON.parse(oldRaw);
+        if(oldP&&oldP.minerId){
+          fetch(apiUrl('/api/delete-account'),{
+            method:'POST',
+            headers:{'content-type':'application/json'},
+            body:JSON.stringify({minerId:oldP.minerId,playerId:oldP.playerId||null})
+          }).catch(function(){});
+        }
+      }catch(e){}
+    }
+    try{
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(SESS_KEY);
+      localStorage.setItem(AUTH_MIG,'1');
+    }catch(e){}
+  }
+}catch(e){}
+PROF=defaultProfile();
 loadProf();
+try{
+  var _sess=localStorage.getItem(SESS_KEY)||'';
+  if(_sess&&_accounts&&_accounts[_sess]){ _user=_sess; applyProfile(_accounts[_sess].data); }
+}catch(e){}
 ensurePlayerId();
 ensureMinerId();
 ensureMonth();
+updateMapLine();
 EL.sprIc.textContent='⚡';
 EL.sprIc.style.fontSize='17px';
 EL.o2Ic.innerHTML=iconCarry('tank');
 renderMe();
 renderShop();
 syncMoney();
-syncPlayerCloud().then(function(){ loadFriends(); });
+if(_user) syncPlayerCloud().then(function(){ loadFriends(); });
 
 init();
 _raf=requestAnimationFrame(loop);
