@@ -413,12 +413,12 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
         <div id="authLogin">
           <div class="auth-h">登录矿工账号</div>
           <div class="field">
-            <label>名称 · ACCOUNT</label>
-            <div class="row"><input id="auName" maxlength="16" autocomplete="username" placeholder="账号名称"></div>
+            <label>昵称 · NICKNAME</label>
+            <div class="row"><input id="auName" maxlength="12" autocomplete="username" placeholder="你的矿工昵称"></div>
           </div>
           <div class="field">
             <label>密码 · PASSWORD</label>
-            <div class="row"><input id="auPass" type="password" maxlength="32" autocomplete="current-password" placeholder="密码"></div>
+            <div class="row"><input id="auPass" type="password" maxlength="32" autocomplete="current-password" placeholder="8 位以上，含数字与字母"></div>
           </div>
           <button class="btn" id="auLogin">登录</button>
           <button class="btn ghost" id="auToReg">注册新账号</button>
@@ -434,15 +434,11 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
           <input type="file" id="avReg" accept="image/*" hidden>
           <div class="field">
             <label>昵称 · NICKNAME</label>
-            <div class="row"><input id="auNick" maxlength="12" placeholder="矿工代号"></div>
-          </div>
-          <div class="field">
-            <label>名称 · ACCOUNT</label>
-            <div class="row"><input id="auName2" maxlength="16" autocomplete="username" placeholder="登录用名称"></div>
+            <div class="row"><input id="auNick" maxlength="12" placeholder="2-12 位，作为登录名"></div>
           </div>
           <div class="field">
             <label>密码 · PASSWORD</label>
-            <div class="row"><input id="auPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="至少 4 位"></div>
+            <div class="row"><input id="auPass2" type="password" maxlength="32" autocomplete="new-password" placeholder="8 位以上，必须含数字和字母"></div>
           </div>
           <button class="btn" id="auReg">注册并登录</button>
           <button class="btn ghost" id="auBack">返回登录</button>
@@ -464,7 +460,7 @@ canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
         <input type="file" id="avIn" accept="image/*" hidden>
 
         <div class="pf-id">
-          <div><span>工号 · MINER ID</span><b id="pfMinerId">MINER-000000-000000</b></div>
+          <div><span>矿工名称 · MINER NAME</span><b id="pfMinerId">MINER-000000-000000</b></div>
           <button class="sbtn" id="pfCopyId">复制</button>
         </div>
 
@@ -1810,7 +1806,7 @@ function hToast(msg,col){
   _htT=setTimeout(function(){ el.className=''; },1900);
 }
 /* ---------- 本地账号系统（注册 / 登录） ---------- */
-var ACC_KEY='wt_accounts_v1', SESS_KEY='wt_session_v1', AUTH_MIG='wt_auth_migrated_v1';
+var ACC_KEY='wt_accounts_v2', SESS_KEY='wt_session_v2', AUTH_MIG='wt_auth_migrated_v2';
 var _accounts=null,_user='',_regAvatar='';
 function defaultProfile(){
   return {nick:'无名矿工',avatar:'',ore:0,skins:['ember'],skin:'ember',
@@ -1889,9 +1885,9 @@ function doLogin(){
   var name=(g('auName').value||'').trim();
   var pass=(g('auPass').value||'');
   var acc=_accounts&&_accounts[name];
-  if(!acc){ authMsg('auMsg','名称或密码不正确'); return; }
+  if(!acc){ authMsg('auMsg','昵称或密码不正确'); return; }
   hashPass(name,pass,acc.salt).then(function(h){
-    if(h!==acc.hash){ authMsg('auMsg','名称或密码不正确'); return; }
+    if(h!==acc.hash){ authMsg('auMsg','昵称或密码不正确'); return; }
     _user=name;
     try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
     applyProfile(acc.data);
@@ -1902,19 +1898,17 @@ function doLogin(){
   });
 }
 function doRegister(){
-  var name=(g('auName2').value||'').trim();
-  var nick=(g('auNick').value||'').trim();
+  var name=(g('auNick').value||'').trim();
   var pass=(g('auPass2').value||'');
-  if(!/^[\w\u4e00-\u9fa5-]{2,16}$/.test(name)){ authMsg('auMsg2','名称需 2-16 位字母 / 数字 / 中文'); return; }
-  if(_accounts[name]){ authMsg('auMsg2','该名称已被注册'); return; }
-  if(!nick){ authMsg('auMsg2','请填写昵称'); return; }
-  if(pass.length<4){ authMsg('auMsg2','密码至少 4 位'); return; }
+  if(!/^[\w\u4e00-\u9fa5-]{2,12}$/.test(name)){ authMsg('auMsg2','昵称需 2-12 位字母 / 数字 / 中文'); return; }
+  if(_accounts[name]){ authMsg('auMsg2','该昵称已被注册'); return; }
+  if(!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(pass)){ authMsg('auMsg2','密码至少 8 位，且必须同时含数字和字母'); return; }
   var s=saltHex();
   hashPass(name,pass,s).then(function(h){
     var fresh=defaultProfile();
-    fresh.nick=nick.slice(0,12);
+    fresh.nick=name;
     if(_regAvatar) fresh.avatar=_regAvatar;
-    _accounts[name]={name:name,nick:fresh.nick,avatar:fresh.avatar,salt:s,hash:h,data:fresh,created:Date.now()};
+    _accounts[name]={name:name,nick:name,avatar:fresh.avatar,salt:s,hash:h,data:fresh,created:Date.now()};
     saveAccounts();
     _user=name;
     try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
@@ -3085,8 +3079,24 @@ function abandonRun(){
     saveBtn.addEventListener('click',function(){
       var v=(g('pfNick').value||'').replace(/\s+/g,' ').trim();
       if(!v){ hToast('昵称不能为空','#ef4444'); return; }
+      if(!/^[\w\u4e00-\u9fa5-]{2,12}$/.test(v)){ hToast('昵称需 2-12 位字母 / 数字 / 中文','#ef4444'); return; }
+      // 昵称就是登录名：改名时把账号一并改键
+      if(_user&&_accounts&&_accounts[_user]&&v!==_user&&_accounts[v]){
+        hToast('该昵称已被占用','#ef4444'); return;
+      }
+      var oldUser=_user;
       PROF.nick=v.slice(0,12);
-      saveProf(); renderMe();
+      saveProf();
+      if(oldUser&&_accounts&&_accounts[oldUser]&&oldUser!==PROF.nick){
+        var acc=_accounts[oldUser];
+        delete _accounts[oldUser];
+        acc.name=PROF.nick; acc.nick=PROF.nick;
+        _accounts[PROF.nick]=acc;
+        _user=PROF.nick;
+        try{ localStorage.setItem(SESS_KEY,PROF.nick); }catch(e){}
+        saveAccounts();
+      }
+      renderMe();
       hToast('昵称已保存','#4ade80');
       var m=g('mProfile'); if(m) m.className='mask';
       syncPlayerCloud();
@@ -3213,6 +3223,8 @@ try{
     try{
       localStorage.removeItem(LS_KEY);
       localStorage.removeItem(SESS_KEY);
+      localStorage.removeItem('wt_accounts_v1');
+      localStorage.removeItem('wt_session_v1');
       localStorage.setItem(AUTH_MIG,'1');
     }catch(e){}
   }
