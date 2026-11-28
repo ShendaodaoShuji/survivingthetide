@@ -1,8 +1,5 @@
 // 保活：每天访问一次 Supabase，避免免费项目因 7 天无活动被暂停
-export const config = {
-  path: "/api/keepalive",
-  schedule: "0 4 * * *"
-};
+export const config = { schedule: "0 4 * * *" };
 
 function base() {
   return String(process.env.SUPABASE_URL || "")
