@@ -1806,7 +1806,8 @@ function hToast(msg,col){
   _htT=setTimeout(function(){ el.className=''; },1900);
 }
 /* ---------- 本地账号系统（注册 / 登录） ---------- */
-var ACC_KEY='wt_accounts_v2', SESS_KEY='wt_session_v2', AUTH_MIG='wt_auth_migrated_v2';
+var ACC_KEY='wt_accounts_v2', SESS_KEY='wt_session_v2', SESS_EXP='wt_session_exp_v2', AUTH_MIG='wt_auth_migrated_v2';
+var SESSION_DAYS=30;
 var _accounts=null,_user='',_regAvatar='';
 function defaultProfile(){
   return {nick:'无名矿工',avatar:'',ore:0,skins:['ember'],skin:'ember',
@@ -1831,6 +1832,21 @@ function loadAccounts(){
 function saveAccounts(){
   try{ localStorage.setItem(ACC_KEY,JSON.stringify(_accounts)); }
   catch(e){ hToast('账号写入失败：本地存储不足','#ef4444'); }
+}
+function touchSession(name){
+  try{
+    localStorage.setItem(SESS_KEY,name);
+    localStorage.setItem(SESS_EXP,String(Date.now()+SESSION_DAYS*864e5));
+  }catch(e){}
+}
+function sessionAlive(){
+  try{
+    var n=localStorage.getItem(SESS_KEY)||'';
+    var e=Number(localStorage.getItem(SESS_EXP)||0);
+    if(!n) return '';
+    if(!e||e<Date.now()){ localStorage.removeItem(SESS_KEY); localStorage.removeItem(SESS_EXP); return ''; }
+    return n;
+  }catch(e){ return ''; }
 }
 function saltHex(){
   var s='';
@@ -1889,7 +1905,7 @@ function doLogin(){
   hashPass(name,pass,acc.salt).then(function(h){
     if(h!==acc.hash){ authMsg('auMsg','昵称或密码不正确'); return; }
     _user=name;
-    try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
+    touchSession(name);
     applyProfile(acc.data);
     ensurePlayerId(); ensureMinerId(); ensureMonth();
     saveProf(); renderMe(); updateMapLine();
@@ -1911,7 +1927,7 @@ function doRegister(){
     _accounts[name]={name:name,nick:name,avatar:fresh.avatar,salt:s,hash:h,data:fresh,created:Date.now()};
     saveAccounts();
     _user=name;
-    try{ localStorage.setItem(SESS_KEY,name); }catch(e){}
+    touchSession(name);
     applyProfile(fresh);
     ensurePlayerId(); ensureMinerId(); ensureMonth();
     saveProf(); renderMe(); updateMapLine();
@@ -1922,7 +1938,7 @@ function doRegister(){
 }
 function logout(){
   try{ saveProf(); }catch(e){}
-  try{ localStorage.removeItem(SESS_KEY); }catch(e){}
+  try{ localStorage.removeItem(SESS_KEY); localStorage.removeItem(SESS_EXP); }catch(e){}
   location.reload();
 }
 function saveProf(){
@@ -3001,6 +3017,13 @@ function setSocTab(name){
   else loadFriends();
 }
 function startRun(){
+  if(!_user){
+    g('home').className='on';
+    setTab('me');
+    showAuth('login');
+    hToast('请先注册或登录矿工账号','#fbbf24');
+    return;
+  }
   g('home').className='';
   EL.mEnd.className='mask';
   EL.mPau.className='mask';
@@ -3093,7 +3116,7 @@ function abandonRun(){
         acc.name=PROF.nick; acc.nick=PROF.nick;
         _accounts[PROF.nick]=acc;
         _user=PROF.nick;
-        try{ localStorage.setItem(SESS_KEY,PROF.nick); }catch(e){}
+        touchSession(PROF.nick);
         saveAccounts();
       }
       renderMe();
@@ -3232,8 +3255,8 @@ try{
 PROF=defaultProfile();
 loadProf();
 try{
-  var _sess=localStorage.getItem(SESS_KEY)||'';
-  if(_sess&&_accounts&&_accounts[_sess]){ _user=_sess; applyProfile(_accounts[_sess].data); }
+  var _sess=sessionAlive();
+  if(_sess&&_accounts&&_accounts[_sess]){ _user=_sess; applyProfile(_accounts[_sess].data); touchSession(_sess); }
 }catch(e){}
 ensurePlayerId();
 ensureMinerId();
@@ -3245,6 +3268,14 @@ EL.o2Ic.innerHTML=iconCarry('tank');
 renderMe();
 renderShop();
 syncMoney();
+// 保活：3 天以上没访问就顺带 ping 一次，避免 Supabase 闲置暂停
+try{
+  var _ka=Number(localStorage.getItem('wt_keepalive')||0);
+  if(Date.now()-_ka>3*864e5){
+    fetch(apiUrl('/api/keepalive')).catch(function(){});
+    localStorage.setItem('wt_keepalive',String(Date.now()));
+  }
+}catch(e){}
 if(_user) syncPlayerCloud().then(function(){ loadFriends(); });
 
 init();
