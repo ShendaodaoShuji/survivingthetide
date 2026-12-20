@@ -1,0 +1,3410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#060807">
+<meta name="description" content="《赌博默示录》E牌：奴隶与皇帝。五张手牌，皇帝、市民、奴隶，一场读心之赌。">
+<title>E牌 · 奴隶与皇帝 | 赌博默示录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23060807'/%3E%3Cpath d='M32 6 58 32 32 58 6 32Z' fill='none' stroke='%23c9a45a' stroke-width='2'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-style='italic' font-size='28' text-anchor='middle' fill='%23ecd08d'%3EE%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   E牌 · 奴隶与皇帝 — base styles
+   ============================================================ */
+:root{
+  --bg:#060807;
+  --panel:#0d1210;
+  --panel-2:#111814;
+  --line:rgba(204,171,106,.22);
+  --line-strong:rgba(204,171,106,.44);
+  --line-soft:rgba(238,230,210,.10);
+  --ivory:#eee6d4;
+  --ivory-2:#d8d0be;
+  --muted:#aaa393;
+  --muted-2:#817d71;
+  --gold:#c9a45a;
+  --gold-2:#ecd08d;
+  --gold-3:#7b5a25;
+  --red:#a12d2d;
+  --red-2:#d65445;
+  --felt:#0c2b22;
+  --felt-2:#071611;
+  --slate:#a5b0ad;
+  --radius:14px;
+  --shadow-lg:0 30px 90px rgba(0,0,0,.55);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --font-ui:"Microsoft YaHei","PingFang SC","Noto Sans SC","Hiragino Sans GB",Arial,sans-serif;
+  --font-cn:"Songti SC","STSong","NSimSun","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;
+  --font-display:"Bodoni 72","Bodoni MT","Didot","Georgia","Times New Roman",serif;
+  --font-cond:"DIN Condensed","Arial Narrow","Roboto Condensed","Microsoft YaHei",Arial,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100dvh;
+  overflow-x:hidden;
+  background:
+    radial-gradient(1200px 820px at 50% -18%, rgba(25,69,53,.46), transparent 62%),
+    radial-gradient(900px 720px at 94% 110%, rgba(107,24,24,.18), transparent 60%),
+    linear-gradient(180deg,#060807 0%,#0b0f0d 45%,#060807 100%);
+  background-attachment:fixed;
+  color:var(--ivory);
+  font-family:var(--font-ui);
+  font-size:16px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:2000;
+  pointer-events:none;
+  opacity:.035;
+  mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;
+}
+body.modal-open{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:not-allowed}
+[hidden]{display:none!important}
+img,svg{display:block}
+a{color:inherit}
+::selection{background:rgba(201,164,90,.32);color:#fff}
+:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+.icon{width:20px;height:20px;flex:0 0 auto}
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+
+/* Screen shell */
+.app{position:relative;z-index:1;min-height:100dvh}
+.screen{position:relative;min-height:100dvh;animation:screenIn .55s var(--ease) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Top bar */
+.topbar{
+  position:relative;
+  z-index:6;
+  width:100%;
+  max-width:1380px;
+  height:70px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+.topbar--game{height:62px;flex:0 0 auto}
+.brand{display:inline-flex;align-items:center;gap:12px;min-width:0;text-decoration:none}
+.brand__mark{
+  position:relative;flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid var(--line-strong);background:linear-gradient(135deg,rgba(201,164,90,.16),rgba(0,0,0,.18));
+  transform:rotate(45deg);box-shadow:inset 0 0 0 3px rgba(0,0,0,.22);
+}
+.brand__mark span{
+  transform:rotate(-45deg);font-family:var(--font-display);font-style:italic;font-weight:700;
+  font-size:21px;line-height:1;color:var(--gold-2);text-shadow:0 0 18px rgba(201,164,90,.3);
+}
+.brand__text{display:flex;flex-direction:column;gap:2px;line-height:1.05}
+.brand__text strong{font-family:var(--font-cn);font-size:19px;font-weight:600;letter-spacing:.16em;color:var(--ivory)}
+.brand__text small{font-family:var(--font-cond);font-size:9px;letter-spacing:.28em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+.topbar__actions{display:flex;align-items:center;gap:4px}
+.icon-btn{
+  width:40px;height:40px;display:inline-grid;place-items:center;padding:0;border-radius:50%;
+  border:1px solid transparent;background:transparent;color:var(--ivory-2);
+  transition:color .2s,background .2s,border-color .2s,transform .2s;
+}
+.icon-btn:hover{border-color:var(--line);background:rgba(238,230,210,.05);color:var(--gold-2)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn .icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn .icon--solid{fill:currentColor;stroke:none}
+
+/* Buttons */
+.btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  min-height:44px;padding:11px 22px;border:1px solid var(--line-strong);border-radius:2px;
+  background:rgba(7,11,9,.55);color:var(--ivory);text-decoration:none;white-space:nowrap;
+  font-family:var(--font-cn);font-size:15px;letter-spacing:.16em;line-height:1.2;
+  transition:transform .2s var(--ease),filter .2s,background .2s,border-color .2s,box-shadow .2s;
+}
+.btn:hover{transform:translateY(-1px);border-color:var(--gold);background:rgba(201,164,90,.06)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn--primary{
+  border-color:#f2d797;color:#1b1306;font-weight:700;
+  background:linear-gradient(180deg,#ebcf8c 0%,#c39b4f 56%,#a47d37 100%);
+  box-shadow:0 12px 28px rgba(201,164,90,.18),inset 0 1px 0 rgba(255,255,255,.38);
+}
+.btn--primary:hover{filter:brightness(1.06);background:linear-gradient(180deg,#f2d99a 0%,#caa358 56%,#ab843c 100%)}
+.btn--large{min-width:198px;min-height:54px;padding:15px 30px;font-size:18px;letter-spacing:.24em}
+.btn:disabled{opacity:.32;cursor:not-allowed;filter:saturate(.4);transform:none;box-shadow:none}
+.btn__arrow{font-family:var(--font-cond);font-size:20px;line-height:1;letter-spacing:0}
+
+/* ============================================================
+   Title screen
+   ============================================================ */
+.title-screen{
+  display:flex;flex-direction:column;
+  padding:0 clamp(16px,2.6vw,36px);
+  isolation:isolate;
+  overflow:hidden;
+}
+.title-screen::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+  background:
+    radial-gradient(860px 620px at 77% 45%, rgba(201,164,90,.11), transparent 62%),
+    radial-gradient(700px 500px at 8% 92%, rgba(19,66,48,.28), transparent 64%);
+}
+.title-screen::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.5;
+  background:
+    linear-gradient(90deg, transparent 0 49.9%, rgba(201,164,90,.045) 50%, transparent 50.1% 100%);
+  background-size:min(32vw,460px) 100%;
+  mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);
+}
+.bg-e{
+  position:absolute;right:-1vw;top:50%;transform:translateY(-50%);
+  z-index:-1;pointer-events:none;user-select:none;
+  font-family:var(--font-display);font-style:italic;font-weight:700;
+  font-size:min(88vh,68vw);line-height:.78;letter-spacing:-.03em;
+  color:transparent;-webkit-text-stroke:1px rgba(201,164,90,.09);
+}
+.vertical-rule{
+  position:absolute;right:clamp(8px,2vw,28px);top:112px;z-index:-1;
+  writing-mode:vertical-rl;font-family:var(--font-cn);font-size:11px;
+  letter-spacing:.28em;color:rgba(238,230,210,.16);pointer-events:none;user-select:none;
+}
+.title-main{
+  position:relative;z-index:2;
+  width:100%;max-width:1330px;margin:0 auto;flex:1;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);
+  grid-template-areas:"copy art" "controls art";
+  align-content:center;
+  column-gap:clamp(24px,4vw,82px);
+  row-gap:clamp(16px,2.2vh,28px);
+  padding:clamp(10px,2.5vh,40px) 0 clamp(16px,3vh,38px);
+}
+.hero-copy{grid-area:copy;align-self:end;min-width:0}
+.hero-controls{grid-area:controls;align-self:start;min-width:0;max-width:530px}
+.hero-art{grid-area:art;align-self:center;min-width:0}
+.kicker{
+  display:flex;align-items:center;gap:14px;
+  font-family:var(--font-cond);font-size:11px;letter-spacing:.32em;
+  color:var(--gold);text-transform:uppercase;white-space:nowrap;
+}
+.kicker__line{height:1px;width:36px;background:linear-gradient(90deg,transparent,var(--gold))}
+.kicker__line:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+.hero-title{
+  margin:clamp(8px,1.6vh,16px) 0 0;display:flex;align-items:baseline;gap:clamp(8px,1.2vw,18px);
+  line-height:.82;color:var(--ivory);font-weight:400;
+}
+.hero-title__e{
+  font-family:var(--font-display);font-style:italic;font-weight:600;
+  font-size:clamp(86px, min(13vw, 22vh), 180px);line-height:.82;
+  color:var(--gold-2);text-shadow:0 6px 42px rgba(201,164,90,.16);
+}
+.hero-title__han{
+  font-family:var(--font-cn);font-weight:500;
+  font-size:clamp(52px, min(8vw, 14vh), 112px);line-height:1;letter-spacing:.06em;
+}
+.hero-subtitle{
+  margin:clamp(6px,1.2vh,14px) 0 0;font-family:var(--font-cn);font-weight:500;
+  font-size:clamp(19px,2.3vw,32px);letter-spacing:.34em;color:var(--ivory);
+}
+.hero-lead{
+  margin:clamp(14px,2.4vh,26px) 0 0;max-width:32em;
+  font-size:clamp(13px,1.25vw,17px);line-height:2;letter-spacing:.06em;color:var(--ivory-2);
+}
+.hero-quote{
+  margin:clamp(12px,2vh,24px) 0 0;padding:0 0 0 18px;max-width:38em;
+  border-left:1px solid var(--line-strong);
+  font-family:var(--font-cn);font-style:italic;font-size:12px;line-height:1.95;
+  letter-spacing:.07em;color:var(--muted);
+}
+.difficulty{max-width:520px}
+.difficulty__head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:9px;
+  font-size:11px;letter-spacing:.18em;color:var(--muted);
+}
+.difficulty__head span:last-child{font-family:var(--font-cn);color:var(--gold-2);letter-spacing:.14em}
+.segmented{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);background:rgba(0,0,0,.24);border-radius:2px}
+.segmented__btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:8px 19px;font-family:var(--font-cn);font-size:13px;letter-spacing:.2em;
+  transition:color .2s,background .2s,box-shadow .2s;
+}
+.segmented__btn:hover{color:var(--ivory)}
+.segmented__btn[aria-checked="true"]{
+  color:var(--gold-2);background:rgba(201,164,90,.13);
+  box-shadow:inset 0 0 0 1px rgba(201,164,90,.34);
+}
+.difficulty__desc{margin:9px 0 0;min-height:2.6em;font-size:11px;line-height:1.8;letter-spacing:.04em;color:var(--muted-2)}
+.hero-actions{margin-top:clamp(14px,2.2vh,24px);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.hero-meta{display:flex;flex-direction:column;gap:4px;font-size:10px;line-height:1.6;letter-spacing:.12em;color:var(--muted-2)}
+.hero-meta span:first-child{font-family:var(--font-cn);font-size:12px;letter-spacing:.1em;color:var(--ivory-2)}
+.hero-meta span:last-child{color:var(--gold)}
+
+/* Hero card fan */
+.hero-art{
+  position:relative;min-height:min(56vh,560px);height:100%;
+  display:flex;align-items:center;justify-content:center;
+}
+.hero-art__halo{
+  position:absolute;width:min(88%,470px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,164,90,.17),rgba(11,43,34,.1) 42%,transparent 70%);
+  filter:blur(10px);pointer-events:none;
+}
+.hero-art__diamond{
+  position:absolute;width:clamp(170px,22vw,300px);aspect-ratio:1;
+  transform:rotate(45deg);border:1px solid rgba(201,164,90,.24);
+  background:linear-gradient(135deg,rgba(201,164,90,.07),rgba(0,0,0,0) 58%);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.22);pointer-events:none;
+}
+.hero-art__diamond::before{content:"";position:absolute;inset:15px;border:1px solid rgba(201,164,90,.12)}
+.hero-art__diamond span{
+  position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-45deg);
+  font-family:var(--font-display);font-style:italic;font-weight:700;
+  font-size:clamp(90px,12vw,170px);line-height:1;color:rgba(201,164,90,.1);
+}
+.hero-fan{
+  position:relative;width:min(100%,470px);height:min(56vh,540px);
+  display:flex;align-items:center;justify-content:center;perspective:1100px;
+}
+.hero-fan .card{
+  --cw:clamp(88px,12vw,168px);
+  position:absolute;left:50%;top:50%;pointer-events:none;
+  box-shadow:0 30px 50px rgba(0,0,0,.48);
+}
+.hero-card--emperor{transform:translate(-50%,-52%) translateY(-24px) rotate(.4deg);z-index:3;animation:heroFloat 7s ease-in-out -2s infinite}
+.hero-card--citizen{transform:translate(-50%,-52%) translateX(-49%) translateY(8px) rotate(-13deg);z-index:2;animation:heroFloat 8s ease-in-out infinite}
+.hero-card--slave{transform:translate(-50%,-52%) translateX(49%) translateY(19px) rotate(13deg);z-index:1;animation:heroFloat 8.6s ease-in-out -3.5s infinite}
+@keyframes heroFloat{0%,100%{margin-top:0}50%{margin-top:-8px}}
+.hero-art__caption{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-cond);font-size:9px;letter-spacing:.34em;
+  color:rgba(238,230,210,.28);white-space:nowrap;
+}
+.title-footer{
+  position:relative;z-index:2;width:100%;max-width:1330px;margin:0 auto;
+  display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  padding:0 0 18px;font-size:10px;line-height:1.7;letter-spacing:.1em;color:rgba(238,230,210,.3);
+}
+
+/* Title responsive */
+@media (max-width:1080px){
+  .title-main{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"copy" "art" "controls";
+    align-content:start;row-gap:6px;column-gap:0;
+    padding-top:clamp(14px,3vh,34px);
+  }
+  .hero-copy{align-self:start}
+  .hero-art{min-height:auto;height:clamp(240px,36vh,390px);margin:2px 0 8px}
+  .hero-fan{height:100%}
+  .hero-controls{max-width:600px}
+  .bg-e{font-size:78vw;right:-12vw;top:42%;opacity:.7}
+  .vertical-rule{display:none}
+  .title-screen::after{display:none}
+}
+@media (max-width:760px){
+  .topbar{height:62px}
+  .topbar--game{height:56px}
+  .brand__mark{width:34px;height:34px}
+  .brand__mark span{font-size:18px}
+  .brand__text strong{font-size:17px}
+  .brand__text small{font-size:8px;letter-spacing:.22em}
+  .kicker{font-size:9px;letter-spacing:.24em;gap:10px}
+  .kicker__line{width:22px}
+  .hero-title__e{font-size:clamp(78px, min(25vw, 18vh), 120px)}
+  .hero-title__han{font-size:clamp(48px, min(16vw, 12vh), 80px)}
+  .hero-subtitle{font-size:clamp(18px,5.2vw,24px);letter-spacing:.28em}
+  .hero-lead{line-height:1.85;margin-top:14px}
+  .hero-quote{display:none}
+  .hero-art{height:clamp(205px,31vh,300px)}
+  .hero-fan .card{--cw:clamp(78px,22vw,112px)}
+  .hero-card--emperor{transform:translate(-50%,-52%) translateY(-18px) rotate(.3deg)}
+  .hero-card--citizen{transform:translate(-50%,-52%) translateX(-46%) translateY(6px) rotate(-12deg)}
+  .hero-card--slave{transform:translate(-50%,-52%) translateX(46%) translateY(15px) rotate(12deg)}
+  .hero-art__diamond{width:clamp(140px,32vw,210px)}
+  .hero-art__diamond span{font-size:clamp(70px,18vw,110px)}
+  .hero-art__caption{display:none}
+  .btn--large{min-width:178px;min-height:50px;font-size:17px;padding:13px 24px}
+  .hero-actions{gap:14px}
+  .hero-meta{font-size:9px}
+  .segmented__btn{padding:8px 15px;font-size:12px;letter-spacing:.16em}
+  .title-footer{flex-direction:column;gap:2px;padding-bottom:14px;font-size:9px}
+}
+@media (max-width:420px){
+  .title-main{padding-top:10px}
+  .hero-art{height:205px}
+  .difficulty__desc{min-height:3.4em}
+  .btn--large{flex:1;min-width:0}
+  .hero-actions{gap:12px}
+}
+@media (max-height:780px) and (min-width:1081px){
+  .hero-title__e{font-size:clamp(82px,min(11vw,20vh),158px)}
+  .hero-title__han{font-size:clamp(50px,min(7vw,13vh),98px)}
+  .hero-subtitle{font-size:clamp(18px,2vw,27px)}
+  .hero-lead{margin-top:14px;line-height:1.8}
+  .hero-quote{display:none}
+  .hero-art{min-height:460px}
+  .hero-fan{height:460px}
+  .hero-art__caption{bottom:-8px}
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+    scroll-behavior:auto!important;
+  }
+  .hero-card--emperor,.hero-card--citizen,.hero-card--slave{animation:none}
+}
+
+
+/* ============================================================
+   Cards
+   ============================================================ */
+.card{
+  --cw:100px;
+  position:relative;
+  width:var(--cw);
+  aspect-ratio:5/7;
+  flex:0 0 auto;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  color:var(--ivory);
+  font:inherit;
+  line-height:1;
+  text-align:left;
+  isolation:isolate;
+  border-radius:calc(var(--cw)*.06);
+  -webkit-appearance:none;
+  appearance:none;
+}
+.card > .card-face{border-radius:inherit}
+
+.card-face{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow:hidden;
+  border-radius:inherit;
+  backface-visibility:hidden;
+}
+.card-face::before{
+  content:"";
+  position:absolute;
+  inset:calc(var(--cw)*.045);
+  border:1px solid currentColor;
+  border-radius:calc(var(--cw)*.035);
+  opacity:.22;
+  pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);
+}
+.card-corner{
+  position:absolute;
+  font-family:var(--font-display);
+  font-style:italic;
+  font-weight:600;
+  font-size:calc(var(--cw)*.092);
+  line-height:1;
+  opacity:.58;
+  pointer-events:none;
+}
+.card-corner--tl{left:calc(var(--cw)*.075);top:calc(var(--cw)*.06)}
+.card-corner--br{right:calc(var(--cw)*.075);bottom:calc(var(--cw)*.06);transform:rotate(180deg)}
+.card-crest{
+  position:relative;
+  z-index:1;
+  width:calc(var(--cw)*.29);
+  height:calc(var(--cw)*.2);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  margin-top:calc(var(--cw)*.055);
+  flex:0 0 auto;
+}
+.card-crest .icon{width:100%;height:100%}
+.card-glyph{
+  position:relative;
+  z-index:1;
+  margin-top:calc(var(--cw)*.015);
+  font-family:var(--font-cn);
+  font-weight:700;
+  font-size:calc(var(--cw)*.39);
+  line-height:.86;
+  letter-spacing:0;
+}
+.card-name{
+  position:relative;
+  z-index:1;
+  margin-top:auto;
+  font-family:var(--font-cn);
+  font-weight:600;
+  font-size:calc(var(--cw)*.125);
+  line-height:1;
+  letter-spacing:.24em;
+  padding-left:.24em;
+  white-space:nowrap;
+}
+.card-en{
+  position:relative;
+  z-index:1;
+  margin-top:calc(var(--cw)*.027);
+  margin-bottom:calc(var(--cw)*.032);
+  font-family:var(--font-cond);
+  font-size:calc(var(--cw)*.044);
+  line-height:1;
+  letter-spacing:.19em;
+  padding-left:.19em;
+  opacity:.66;
+  white-space:nowrap;
+}
+
+/* Emperor */
+.card-face--emperor{
+  padding:calc(var(--cw)*.1) calc(var(--cw)*.085) calc(var(--cw)*.065);
+  color:#e4c27c;
+  border:1px solid rgba(226,190,120,.64);
+  background:
+    radial-gradient(circle at 50% 29%, rgba(241,197,121,.19), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255,220,160,.035) 0 1px, transparent 1px 9px),
+    linear-gradient(155deg, #4d1111 0%, #290707 48%, #430e0e 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(9,5,4,.62),
+    inset 0 0 0 3px rgba(226,190,120,.2),
+    inset 0 0 38px rgba(0,0,0,.3);
+}
+.card-face--emperor .card-glyph{
+  color:#e8c681;
+  text-shadow:0 2px 0 rgba(35,8,4,.55),0 0 24px rgba(226,184,106,.24);
+}
+.card-face--emperor .card-crest{color:#d6ae65}
+
+/* Citizen */
+.card-face--citizen{
+  padding:calc(var(--cw)*.1) calc(var(--cw)*.085) calc(var(--cw)*.065);
+  color:#2c2418;
+  border:1px solid rgba(247,237,213,.68);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255,255,255,.54), transparent 48%),
+    repeating-linear-gradient(0deg, rgba(74,54,28,.035) 0 1px, transparent 1px 5px),
+    linear-gradient(155deg, #f1e9d6 0%, #dbcfb4 56%, #c8bb9c 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(105,81,42,.26),
+    inset 0 0 0 3px rgba(255,252,242,.28),
+    inset 0 0 30px rgba(75,54,27,.16);
+}
+.card-face--citizen .card-glyph{
+  color:#2a2116;
+  text-shadow:0 1px 0 rgba(255,255,255,.32);
+}
+.card-face--citizen .card-crest{color:#332819;opacity:.85}
+.card-face--citizen .card-name{color:#2a2015}
+
+/* Slave */
+.card-face--slave{
+  padding:calc(var(--cw)*.1) calc(var(--cw)*.085) calc(var(--cw)*.065);
+  color:#d5dad4;
+  border:1px solid rgba(190,201,197,.42);
+  background:
+    radial-gradient(circle at 50% 32%, rgba(190,205,199,.11), transparent 51%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.024) 0 1px, transparent 1px 6px),
+    linear-gradient(155deg, #303735 0%, #131716 52%, #252c2a 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(1,3,2,.7),
+    inset 0 0 0 3px rgba(192,202,197,.16),
+    inset 0 0 36px rgba(0,0,0,.32);
+}
+.card-face--slave .card-glyph{
+  color:#e5dfd0;
+  text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 24px rgba(161,45,45,.38);
+}
+.card-face--slave .card-crest{color:#c5cbc5}
+
+/* Card back */
+.card-face--back{
+  justify-content:center;
+  align-items:center;
+  color:var(--gold);
+  border:1px solid rgba(201,164,90,.44);
+  background:
+    radial-gradient(circle at 50% 46%, rgba(201,164,90,.16), transparent 43%),
+    repeating-linear-gradient(45deg, rgba(201,164,90,.075) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(-45deg, rgba(201,164,90,.04) 0 1px, transparent 1px 11px),
+    linear-gradient(145deg, #0d2a20 0%, #06120e 55%, #0c241b 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(0,0,0,.6),
+    inset 0 0 0 3px rgba(201,164,90,.16),
+    inset 0 0 35px rgba(0,0,0,.3);
+}
+.back-frame{
+  position:absolute;
+  inset:5.5%;
+  border:1px solid rgba(201,164,90,.23);
+  border-radius:calc(var(--cw)*.035);
+  pointer-events:none;
+}
+.back-frame::before,
+.back-frame::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  aspect-ratio:1;
+  border:1px solid rgba(201,164,90,.18);
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+.back-frame::before{width:66%}
+.back-frame::after{width:46%;border-color:rgba(201,164,90,.12)}
+.back-mark{
+  position:relative;
+  z-index:1;
+  font-family:var(--font-display);
+  font-style:italic;
+  font-weight:600;
+  font-size:calc(var(--cw)*.3);
+  line-height:1;
+  color:var(--gold);
+  text-shadow:0 0 22px rgba(201,164,90,.25);
+}
+
+/* Card motion */
+@keyframes dealIn{
+  from{opacity:0;transform:translateY(-18px) scale(.94) rotate(-1.5deg)}
+  to{opacity:1;transform:none}
+}
+@keyframes flipReveal{
+  from{opacity:.25;transform:rotateY(84deg) scale(.94)}
+  to{opacity:1;transform:rotateY(0) scale(1)}
+}
+@keyframes stampIn{
+  from{opacity:0;transform:rotate(45deg) scale(1.7)}
+  to{opacity:1;transform:rotate(45deg) scale(1)}
+}
+
+
+/* ============================================================
+   Game screen
+   ============================================================ */
+.game-screen{
+  display:flex;flex-direction:column;min-height:100dvh;
+  padding:0 clamp(12px,2vw,24px) 16px;
+}
+.game-layout{
+  flex:1;min-height:0;width:100%;max-width:1400px;margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 292px;
+  grid-template-rows:auto minmax(0,1fr);
+  gap:14px 18px;
+  align-items:stretch;
+}
+
+/* Match strip */
+.match-strip{
+  grid-column:1/-1;
+  display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);
+  align-items:center;gap:18px;
+  min-height:64px;padding:9px 18px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(201,164,90,.045),rgba(0,0,0,.16));
+}
+.score{display:flex;align-items:center;gap:14px;min-width:0}
+.score--player{justify-content:flex-start}
+.score--ai{justify-content:flex-end}
+.score__main{display:flex;align-items:baseline;gap:10px;min-width:0}
+.score__who{font-family:var(--font-cn);font-size:16px;letter-spacing:.14em;color:var(--ivory);white-space:nowrap}
+.score__value{
+  font-family:var(--font-display);font-size:36px;font-weight:600;line-height:.9;
+  color:var(--gold-2);min-width:1.1em;text-align:center;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 24px rgba(201,164,90,.12);
+}
+.score__sub{
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+  font-size:9px;line-height:1.25;letter-spacing:.14em;color:var(--muted-2);
+}
+.score--ai .score__sub{align-items:flex-end}
+.role-tag{
+  display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;
+  padding:2px 8px;border:1px solid rgba(201,164,90,.42);
+  color:var(--gold-2);background:rgba(201,164,90,.07);
+  font-family:var(--font-cn);font-size:11px;letter-spacing:.12em;line-height:1.5;white-space:nowrap;
+}
+.role-tag--slave{
+  border-color:rgba(173,184,181,.36);color:#d3d9d5;background:rgba(154,168,165,.08);
+}
+.role-track-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.role-track-head{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  font-size:10px;letter-spacing:.1em;color:var(--muted-2);white-space:nowrap;
+}
+.role-track-head span:first-child{font-family:var(--font-cn);font-size:12px;letter-spacing:.1em;color:var(--ivory-2)}
+.role-track{list-style:none;display:flex;align-items:center;gap:6px;margin:0;padding:0}
+.role-slot{
+  position:relative;width:38px;height:29px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(0,0,0,.22);border-radius:1px;
+  font-family:var(--font-cn);font-size:15px;line-height:1;color:var(--muted-2);
+  transition:border-color .25s,color .25s,background .25s,box-shadow .25s;
+}
+.role-slot[data-role="emperor"]{color:var(--gold)}
+.role-slot[data-role="slave"]{color:#bfc8c4}
+.role-slot__num{
+  position:absolute;left:4px;top:-7px;font-family:var(--font-cond);font-size:7px;
+  letter-spacing:.04em;color:var(--muted-2);
+}
+.role-slot.is-done{background:rgba(0,0,0,.4);color:var(--muted)}
+.role-slot.is-current{
+  border-color:var(--gold);color:var(--ivory-2);
+  background:rgba(201,164,90,.11);
+  box-shadow:0 0 0 1px rgba(201,164,90,.18),0 0 16px rgba(201,164,90,.14);
+}
+.role-slot.is-current[data-role="emperor"]{color:var(--gold-2)}
+.role-slot.is-current[data-role="slave"]{color:#eef0e8}
+.role-slot.is-win::after,.role-slot.is-loss::after{
+  content:"";position:absolute;right:4px;bottom:3px;width:4px;height:4px;border-radius:50%;
+}
+.role-slot.is-win::after{background:var(--gold-2);box-shadow:0 0 6px rgba(236,208,141,.8)}
+.role-slot.is-loss::after{background:#b56565}
+.role-slot.is-extra{border-style:dashed}
+.role-slot.is-extra .role-slot__num{font-family:var(--font-cn);font-size:8px;top:-8px;left:3px}
+
+/* Table stage */
+.table-stage{grid-column:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.table{
+  position:relative;isolation:isolate;flex:1;min-height:590px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  padding:clamp(14px,2vw,22px);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(30,82,64,.5), transparent 62%),
+    radial-gradient(ellipse at 50% 5%, rgba(201,164,90,.055), transparent 48%),
+    linear-gradient(180deg,#0c231c 0%,#081711 58%,#07120e 100%);
+  box-shadow:var(--shadow-lg),inset 0 0 110px rgba(0,0,0,.48);
+}
+.table::before{
+  content:"";position:absolute;inset:9px;z-index:0;pointer-events:none;
+  border:1px solid rgba(201,164,90,.12);border-radius:calc(var(--radius) - 6px);
+}
+.table::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 7px);
+}
+.table > :not(.table-curtain){position:relative;z-index:1}
+.ai-row,.player-row{display:grid;align-items:center;gap:12px;align-content:center}
+.ai-row{grid-template-columns:minmax(130px,150px) minmax(0,1fr) minmax(78px,116px);grid-template-areas:"seat hand status"}
+.player-row{grid-template-columns:minmax(130px,150px) minmax(0,1fr) minmax(96px,120px);grid-template-areas:"seat hand control"}
+
+/* Seats */
+.seat{display:flex;align-items:center;gap:10px;min-width:0}
+.ai-row .seat{grid-area:seat}
+.player-row .seat{grid-area:seat}
+.seat__monogram{
+  flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line-strong);color:var(--gold-2);
+  background:radial-gradient(circle at 35% 28%,rgba(201,164,90,.18),rgba(0,0,0,.14) 64%);
+  font-family:var(--font-cn);font-size:16px;line-height:1;
+}
+.seat__monogram--ai{
+  color:var(--ivory);border-color:rgba(196,180,148,.28);
+  background:radial-gradient(circle at 35% 28%,rgba(161,45,45,.28),rgba(0,0,0,.22) 66%);
+}
+.seat__meta{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}
+.seat__name{font-family:var(--font-cn);font-size:14px;letter-spacing:.1em;color:var(--ivory);white-space:nowrap}
+.seat__sub{max-width:142px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;letter-spacing:.08em;color:var(--muted-2)}
+.ai-status{
+  grid-area:status;justify-self:end;text-align:right;white-space:nowrap;
+  font-family:var(--font-cond);font-size:10px;letter-spacing:.16em;color:var(--muted-2);
+}
+
+/* Hands */
+.hand{
+  display:flex;align-items:center;justify-content:center;gap:clamp(3px,.65vw,10px);
+  min-width:0;
+}
+.hand--ai{grid-area:hand;--hand-cw:clamp(38px,9vw,62px);min-height:calc(var(--hand-cw)*1.4)}
+.hand--player{grid-area:hand;--hand-cw:clamp(52px,16vw,112px);min-height:calc(var(--hand-cw)*1.4)}
+.hand .card{--cw:var(--hand-cw)}
+.hand--ai .card{box-shadow:0 12px 24px rgba(0,0,0,.34)}
+.hand--player .card{box-shadow:0 16px 28px rgba(0,0,0,.4)}
+.hand--player button.card{transition:transform .22s var(--ease),box-shadow .22s,filter .22s;cursor:pointer}
+.hand--player button.card:not(:disabled):hover{
+  transform:translateY(calc(var(--cw)*-.11));
+  box-shadow:0 0 0 1px rgba(204,171,106,.34),0 24px 34px rgba(0,0,0,.5);
+}
+.hand--player button.card.is-selected{
+  transform:translateY(calc(var(--cw)*-.18)) scale(1.025);
+  box-shadow:0 0 0 1px rgba(236,208,141,.95),0 0 30px rgba(201,164,90,.35),0 24px 38px rgba(0,0,0,.52);
+}
+.hand--player button.card:disabled{cursor:default}
+.hand .card.is-dealt{animation:dealIn .5s var(--ease) backwards;animation-delay:var(--deal-delay,0ms)}
+.play-btn{grid-area:control;justify-self:end;min-width:96px;padding:11px 20px}
+
+@keyframes tableShake{
+  0%,100%{transform:none}
+  16%{transform:translate(-3px,1px) rotate(-.15deg)}
+  32%{transform:translate(3px,-1px) rotate(.15deg)}
+  48%{transform:translate(-2px,1px)}
+  64%{transform:translate(2px,-1px)}
+  80%{transform:translate(-1px,0)}
+}
+.table.is-shaking{animation:tableShake .42s ease}
+@keyframes chipBump{
+  0%{transform:scale(1);text-shadow:0 0 24px rgba(201,164,90,.12)}
+  35%{transform:scale(1.28);color:#fff2c7;text-shadow:0 0 30px rgba(236,208,141,.7)}
+  100%{transform:scale(1);text-shadow:0 0 24px rgba(201,164,90,.12)}
+}
+.score__value.is-bumped{animation:chipBump .62s var(--ease)}
+
+/* Battlefield */
+.battlefield{
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+.round-info{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.round-pill{
+  padding:3px 12px;border:1px solid var(--line);background:rgba(0,0,0,.2);
+  font-family:var(--font-cn);font-size:12px;line-height:1.5;letter-spacing:.18em;color:var(--ivory);
+}
+.lead-pill{
+  font-family:var(--font-cond);font-size:10px;line-height:1.5;letter-spacing:.2em;
+  color:var(--muted);text-transform:uppercase;
+}
+.arena{
+  --arena-cw:clamp(78px,12vw,114px);
+  width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center;justify-items:center;gap:clamp(10px,2vw,26px);
+}
+.arena-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.arena-label{
+  display:flex;align-items:center;gap:8px;min-height:20px;white-space:nowrap;
+  font-family:var(--font-cond);font-size:10px;letter-spacing:.16em;color:var(--muted);
+}
+.arena-label__glyph{
+  display:inline-grid;place-items:center;width:20px;height:20px;
+  border:1px solid var(--line);background:rgba(0,0,0,.16);
+  font-family:var(--font-cn);font-size:11px;line-height:1;color:var(--ivory-2);
+}
+.versus{display:flex;flex-direction:column;align-items:center;gap:8px;align-self:center}
+.versus__line{width:1px;height:clamp(22px,4vh,42px);background:linear-gradient(180deg,transparent,rgba(201,164,90,.4),transparent)}
+.versus__diamond{
+  width:clamp(38px,4vw,52px);aspect-ratio:1;display:grid;place-items:center;
+  transform:rotate(45deg);border:1px solid rgba(201,164,90,.44);background:rgba(0,0,0,.25);
+  box-shadow:inset 0 0 20px rgba(201,164,90,.08);
+}
+.versus__diamond span{
+  display:block;transform:rotate(-45deg);
+  font-family:var(--font-display);font-style:italic;font-size:clamp(14px,1.6vw,22px);
+  line-height:1;color:var(--gold-2);
+}
+.versus__diamond.is-stamp span{
+  font-family:var(--font-cn);font-style:normal;font-weight:700;
+  font-size:clamp(16px,1.8vw,24px);color:var(--ivory);letter-spacing:0;
+}
+.versus__diamond.is-stamp.is-draw{border-color:rgba(238,230,210,.4);background:rgba(238,230,210,.07)}
+.versus__diamond.is-stamp.is-emperor{border-color:var(--gold);background:rgba(201,164,90,.14);box-shadow:0 0 24px rgba(201,164,90,.22)}
+.versus__diamond.is-stamp.is-slave{border-color:rgba(213,84,69,.8);background:rgba(121,22,22,.34);box-shadow:0 0 28px rgba(161,45,45,.35)}
+.versus__diamond.is-stamp{animation:stampIn .45s var(--ease) backwards;animation-delay:.14s}
+.slot{
+  position:relative;width:var(--arena-cw);aspect-ratio:5/7;display:grid;place-items:center;
+  border-radius:calc(var(--arena-cw)*.06);perspective:900px;
+}
+.slot::before{
+  content:"";position:absolute;inset:0;border:1px dashed rgba(201,164,90,.19);border-radius:inherit;
+  transition:border-color .25s,background .25s;
+}
+.slot:empty::after{
+  content:"落牌";position:absolute;font-family:var(--font-cn);font-size:10px;letter-spacing:.2em;
+  color:rgba(238,230,210,.23);
+}
+.slot.is-filled::before{border-color:rgba(201,164,90,.1)}
+.slot .card{
+  --cw:var(--arena-cw);
+  box-shadow:0 20px 36px rgba(0,0,0,.45);
+  transition:transform .35s var(--ease),filter .35s var(--ease),box-shadow .35s var(--ease),opacity .35s;
+}
+.slot .card.flip-reveal{animation:flipReveal .45s var(--ease) backwards}
+.slot--win .card{
+  box-shadow:0 0 0 1px rgba(236,208,141,.82),0 0 32px rgba(201,164,90,.28),0 24px 44px rgba(0,0,0,.5);
+}
+.slot--lose .card{filter:saturate(.42) brightness(.72);transform:translateY(4px) rotate(-1deg)}
+.slot--draw .card{filter:brightness(.84)}
+.resolve-line{
+  min-height:1.55em;text-align:center;font-family:var(--font-cn);
+  font-size:clamp(11px,1.2vw,13px);line-height:1.6;letter-spacing:.08em;color:var(--ivory-2);
+}
+.resolve-line.is-player-win{color:var(--gold-2)}
+.resolve-line.is-player-lose{color:#d1a7a4}
+.resolve-line.is-draw{color:var(--muted)}
+.resolve-line.is-thinking{color:var(--muted)}
+
+/* Table curtain */
+.table-curtain{
+  position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(circle at 50% 44%,rgba(17,40,32,.9),rgba(3,6,5,.965));
+  backdrop-filter:blur(3px);border-radius:inherit;animation:fadeIn .25s ease both;
+}
+.curtain-inner{
+  position:relative;isolation:isolate;width:min(100%,480px);padding:26px 24px 24px;
+  border:1px solid var(--line-strong);border-radius:var(--radius);text-align:center;
+  background:linear-gradient(180deg,rgba(18,26,22,.97),rgba(6,9,8,.98));
+  box-shadow:var(--shadow-lg);
+}
+.curtain-inner::before{
+  content:"";position:absolute;inset:8px;z-index:-1;border:1px solid rgba(201,164,90,.15);
+  border-radius:calc(var(--radius) - 6px);pointer-events:none;
+}
+.curtain-kicker{
+  margin:0 0 12px;font-family:var(--font-cond);font-size:10px;line-height:1.5;
+  letter-spacing:.32em;color:var(--gold);text-transform:uppercase;
+}
+.curtain-seal{
+  width:68px;height:68px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line-strong);color:var(--gold-2);
+  background:radial-gradient(circle at 35% 28%,rgba(201,164,90,.18),rgba(0,0,0,.2) 66%);
+  font-family:var(--font-cn);font-size:31px;line-height:1;
+  box-shadow:0 0 32px rgba(201,164,90,.1);
+}
+.curtain-seal.seal--slave{
+  color:#eef0e8;border-color:rgba(200,207,201,.38);
+  background:radial-gradient(circle at 35% 28%,rgba(140,154,151,.16),rgba(0,0,0,.24) 66%);
+  box-shadow:0 0 30px rgba(122,31,31,.25);
+}
+.curtain-seal.seal--draw{
+  color:var(--ivory-2);border-color:rgba(238,230,210,.28);
+  background:radial-gradient(circle at 35% 28%,rgba(238,230,210,.09),rgba(0,0,0,.2) 66%);
+  box-shadow:none;
+}
+.curtain-seal.seal--emperor{color:var(--gold-2)}
+.curtain-title{
+  margin:0;font-family:var(--font-cn);font-size:clamp(24px,3.2vw,35px);
+  font-weight:500;line-height:1.35;letter-spacing:.14em;color:var(--ivory);
+}
+.curtain-detail{margin:11px 0 0;font-size:13px;line-height:1.9;letter-spacing:.04em;color:var(--ivory-2)}
+.curtain-note{margin:7px 0 0;font-size:11px;line-height:1.8;letter-spacing:.05em;color:var(--muted)}
+.curtain-inner .btn{margin-top:20px;min-width:160px}
+.curtain-inner .btn:focus-visible{outline-offset:4px}
+
+/* Table caption */
+.table-caption{
+  padding-top:7px;text-align:center;font-family:var(--font-cond);
+  font-size:8px;line-height:1.5;letter-spacing:.32em;color:rgba(238,230,210,.25);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Side panel */
+.side-panel{grid-column:2;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+.panel{
+  position:relative;border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;
+  background:linear-gradient(180deg,rgba(17,24,20,.84),rgba(8,12,10,.8));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
+}
+.panel__eyebrow{
+  margin-bottom:8px;font-family:var(--font-cond);font-size:9px;line-height:1.5;
+  letter-spacing:.26em;color:var(--gold);text-transform:uppercase;
+}
+.panel__head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.panel__head h2{margin:0;font-family:var(--font-cn);font-size:17px;font-weight:500;line-height:1.4;letter-spacing:.1em;color:var(--ivory)}
+.panel__meta{font-size:10px;line-height:1.8;letter-spacing:.1em;color:var(--muted-2);white-space:nowrap}
+.identity-panel__body{display:flex;align-items:center;gap:13px}
+.identity-seal{
+  flex:0 0 auto;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;
+  border:1px solid var(--line-strong);color:var(--gold-2);
+  background:radial-gradient(circle at 35% 28%,rgba(201,164,90,.16),transparent 66%);
+  font-family:var(--font-cn);font-size:25px;line-height:1;
+}
+.identity-seal.seal--slave{
+  color:#eef0e8;border-color:rgba(200,207,201,.36);
+  background:radial-gradient(circle at 35% 28%,rgba(144,157,153,.17),transparent 66%);
+}
+.identity-panel h2{margin:0;font-family:var(--font-cn);font-size:18px;font-weight:500;line-height:1.4;letter-spacing:.06em;color:var(--ivory)}
+.identity-panel p{margin:4px 0 0;font-size:11px;line-height:1.85;letter-spacing:.03em;color:var(--muted)}
+.stakes-line{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding-top:11px;
+  border-top:1px solid var(--line-soft);font-size:10px;line-height:1.5;letter-spacing:.08em;color:var(--muted-2);
+}
+.stakes-line span:first-child{margin-right:auto;color:var(--ivory-2)}
+.stakes-line span:nth-child(2){color:var(--gold-2)}
+.stakes-line span:nth-child(3){color:#c9cfca}
+.legend-panel{padding:13px 16px}
+.cycle{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cycle__node{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line-strong);font-family:var(--font-cn);font-size:15px;line-height:1;
+}
+.cycle__node--emperor{color:var(--gold-2);background:rgba(201,164,90,.08)}
+.cycle__node--citizen{color:var(--ivory);border-color:rgba(238,230,210,.25);background:rgba(238,230,210,.05)}
+.cycle__node--slave{color:#cdd2cc;border-color:rgba(157,169,165,.3);background:rgba(142,155,153,.08)}
+.cycle__arrow{font-family:var(--font-cond);font-size:18px;line-height:1;color:var(--muted-2)}
+.legend-note{margin:11px 0 0;font-size:10px;line-height:1.8;letter-spacing:.03em;color:var(--muted-2)}
+.log-panel{flex:1;min-height:0;display:flex;flex-direction:column}
+.log-list{
+  flex:1;min-height:0;overflow-y:auto;padding-right:6px;
+  scrollbar-width:thin;scrollbar-color:rgba(201,164,90,.25) transparent;
+}
+.log-list::-webkit-scrollbar{width:5px}
+.log-list::-webkit-scrollbar-thumb{background:rgba(201,164,90,.25);border-radius:5px}
+.log-list::-webkit-scrollbar-track{background:transparent}
+.empty-log{display:flex;align-items:center;justify-content:center;min-height:100px;text-align:center;font-size:11px;line-height:1.9;letter-spacing:.05em;color:var(--muted-2)}
+.log-game{padding:10px 0 12px;border-top:1px solid var(--line-soft)}
+.log-game:first-child{border-top:0;padding-top:0}
+.log-game__head{display:flex;align-items:center;gap:8px;min-width:0}
+.log-game__title{font-family:var(--font-cn);font-size:12px;line-height:1.5;letter-spacing:.06em;color:var(--ivory-2);white-space:nowrap}
+.log-game__role{font-size:9px;line-height:1.5;letter-spacing:.06em;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log-game__outcome{
+  margin-left:auto;flex:0 0 auto;font-family:var(--font-cn);font-size:10px;line-height:1.5;
+  letter-spacing:.04em;color:var(--gold-2);white-space:nowrap;
+}
+.log-game__outcome.is-loss{color:#c99f9c}
+.log-game__outcome.is-live{color:var(--muted)}
+.log-game__chips{
+  margin-left:auto;flex:0 0 auto;font-family:var(--font-cond);font-size:9px;line-height:1.5;
+  letter-spacing:.05em;color:var(--gold);white-space:nowrap;
+}
+.log-rounds{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.log-round{
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:7px;
+  font-size:10px;line-height:1.6;color:var(--muted);
+}
+.log-round__no{font-family:var(--font-cond);font-size:9px;letter-spacing:.05em;color:var(--muted-2)}
+.log-round__cards{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;color:var(--ivory-2);font-size:10px;line-height:1.5}
+.log-round__cards i{font-style:normal;color:var(--muted-2)}
+.log-card--emperor{color:var(--gold-2)}
+.log-card--slave{color:#d5dad4}
+.log-card--citizen{color:var(--muted)}
+.log-round__result{font-family:var(--font-cn);font-size:9px;line-height:1.5;letter-spacing:.04em;color:var(--muted-2);white-space:nowrap}
+.log-round__result.is-emperor{color:var(--gold)}
+.log-round__result.is-slave{color:#dca9a2}
+.log-round__result.is-draw{color:var(--muted-2)}
+
+/* Mobile-friendly game layout */
+@media (max-width:1270px){
+  .game-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .table-stage{grid-column:1}
+  .side-panel{display:none}
+  .table{min-height:560px}
+  .match-strip{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 14px;
+    padding:9px 16px;min-height:0;
+  }
+  .score--player{grid-column:1;grid-row:1}
+  .score--ai{grid-column:2;grid-row:1}
+  .role-track-wrap{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:760px){
+  .game-screen{padding:0 10px 12px}
+  .game-layout{gap:10px}
+  .match-strip{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 14px;
+    padding:9px 11px;min-height:0;
+  }
+  .score{gap:8px}
+  .score--player{grid-column:1;grid-row:1}
+  .score--ai{grid-column:2;grid-row:1}
+  .role-track-wrap{grid-column:1/-1;grid-row:2;align-items:flex-start}
+  .role-track-head{justify-content:space-between;width:100%;gap:8px}
+  .score__value{font-size:29px}
+  .score__who{font-size:13px}
+  .score__sub{flex-direction:row;align-items:center;gap:6px;font-size:8px}
+  .score--ai .score__sub{flex-direction:row;justify-content:flex-end}
+  .role-track{width:100%;justify-content:space-between;gap:2px}
+  .role-slot{width:22px;height:22px;font-size:11px}
+  .role-slot__num{left:2px;top:-6px;font-size:6px}
+  .role-slot.is-extra .role-slot__num{left:1px;top:-6px;font-size:7px}
+  .table{min-height:0;padding:12px 11px 14px;gap:8px}
+  .ai-row,.player-row{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}
+  .ai-row{grid-template-areas:"seat status" "hand hand"}
+  .player-row{grid-template-areas:"seat control" "hand hand"}
+  .ai-status{font-size:9px}
+  .seat__monogram{width:32px;height:32px;font-size:14px}
+  .seat__name{font-size:13px}
+  .seat__sub{max-width:180px;font-size:8px}
+  .hand--ai{--hand-cw:clamp(38px,10vw,58px)}
+  .hand--player{--hand-cw:clamp(52px,16vw,100px);min-height:calc(var(--hand-cw)*1.4)}
+  .play-btn{min-width:80px;padding:9px 15px;font-size:13px;min-height:40px}
+  .battlefield{gap:6px}
+  .round-pill{font-size:10px;padding:2px 9px}
+  .lead-pill{font-size:9px;letter-spacing:.14em}
+  .arena{--arena-cw:clamp(74px,21vw,104px);gap:10px}
+  .arena-label{font-size:9px;gap:6px}
+  .versus__line{height:22px}
+  .versus__diamond{width:36px}
+  .resolve-line{font-size:11px}
+  .table-caption{display:none}
+  .table-curtain{padding:12px}
+  .curtain-inner{padding:21px 15px 19px}
+  .curtain-seal{width:58px;height:58px;font-size:27px;margin-bottom:11px}
+  .curtain-title{font-size:clamp(22px,6vw,29px)}
+  .curtain-detail{font-size:12px}
+  .curtain-note{font-size:10px}
+  .curtain-inner .btn{min-height:44px;padding:10px 20px;font-size:14px}
+}
+@media (max-width:380px){
+  .score__sub span:not(.role-tag){display:none}
+  .hand--player{--hand-cw:clamp(50px,15.4vw,92px)}
+  .hand{gap:2px}
+  .arena{--arena-cw:clamp(70px,20vw,92px);gap:7px}
+  .versus__line{height:16px}
+  .versus__diamond{width:32px}
+  .seat__sub{display:none}
+  .ai-row,.player-row{row-gap:6px}
+  .role-track.has-extra .role-slot{width:21px;height:21px;font-size:10px}
+}
+@media (max-width:340px){
+  .role-track{gap:1px}
+  .role-slot{width:19px;height:21px;font-size:10px}
+  .role-track.has-extra .role-slot{width:17px;height:20px;font-size:9px}
+  .role-slot__num{font-size:5px;top:-5px;left:1px}
+}
+@media (max-height:820px) and (min-width:1271px){
+  .table-caption{display:none}
+}
+
+
+/* ============================================================
+   Modals, rules, results
+   ============================================================ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+
+#modalRoot{position:relative;z-index:1100}
+.modal-backdrop{
+  position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;
+  background:rgba(1,3,2,.8);backdrop-filter:blur(5px);
+  animation:fadeIn .2s ease both;overscroll-behavior:contain;
+}
+.modal{
+  position:relative;
+  width:min(100%,640px);
+  max-height:min(88dvh,880px);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  border:1px solid var(--line-strong);border-radius:var(--radius);
+  background:linear-gradient(180deg,#121915 0%,#080b09 100%);
+  box-shadow:var(--shadow-lg);
+  animation:modalIn .26s var(--ease) both;
+  outline:none;
+}
+.modal::before{
+  content:"";position:absolute;inset:8px;z-index:0;pointer-events:none;
+  border:1px solid rgba(201,164,90,.12);border-radius:calc(var(--radius) - 6px);
+}
+.modal--wide{width:min(100%,780px)}
+.modal--small{width:min(100%,450px)}
+.modal__head{
+  position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;
+  gap:18px;padding:24px 26px 14px;flex:0 0 auto;
+}
+.modal__kicker{
+  margin:0 0 7px;font-family:var(--font-cond);font-size:9px;line-height:1.5;
+  letter-spacing:.28em;color:var(--gold);text-transform:uppercase;
+}
+.modal__title{
+  margin:0;font-family:var(--font-cn);font-size:clamp(22px,3vw,31px);font-weight:500;
+  line-height:1.35;letter-spacing:.1em;color:var(--ivory);
+}
+.modal__close{flex:0 0 auto;margin-top:-3px;margin-right:-8px}
+.modal__body{
+  position:relative;z-index:2;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:4px 26px 22px;color:var(--ivory-2);font-size:13px;line-height:1.85;
+  scrollbar-width:thin;scrollbar-color:rgba(201,164,90,.25) transparent;
+}
+.modal__body::-webkit-scrollbar{width:6px}
+.modal__body::-webkit-scrollbar-thumb{background:rgba(201,164,90,.24);border-radius:6px}
+.modal__foot{
+  position:relative;z-index:2;flex:0 0 auto;display:flex;justify-content:flex-end;align-items:center;
+  flex-wrap:wrap;gap:10px;padding:14px 26px 22px;border-top:1px solid var(--line-soft);
+}
+.modal__foot .btn{min-width:106px}
+.modal__foot .btn--primary{min-width:134px}
+
+/* Pause menu */
+.menu-actions{display:grid;gap:9px}
+.menu-action{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:14px 16px;border:1px solid var(--line);border-radius:2px;
+  background:rgba(0,0,0,.16);text-align:left;color:var(--ivory-2);
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.menu-action:hover{border-color:var(--gold);background:rgba(201,164,90,.07);transform:translateX(2px)}
+.menu-action span{font-family:var(--font-cn);font-size:14px;letter-spacing:.08em;color:var(--ivory)}
+.menu-action small{font-size:10px;letter-spacing:.05em;color:var(--muted-2);text-align:right;line-height:1.6}
+.menu-action--danger:hover{border-color:rgba(213,84,69,.6);background:rgba(161,45,45,.08)}
+.menu-note{margin:15px 0 0;font-size:11px;line-height:1.8;color:var(--muted-2);letter-spacing:.03em}
+
+/* Rules */
+.rules-lead{
+  margin:0 0 18px;font-family:var(--font-cn);font-size:15px;line-height:1.95;
+  letter-spacing:.04em;color:var(--ivory);
+}
+.rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 20px}
+.rules-card{padding:12px;border:1px solid var(--line);background:rgba(0,0,0,.16)}
+.rules-card h4{
+  margin:0 0 4px;font-family:var(--font-cn);font-size:13px;font-weight:500;
+  line-height:1.5;letter-spacing:.1em;color:var(--ivory);
+}
+.rules-card p{margin:0;font-size:11px;line-height:1.75;color:var(--muted)}
+.rules-section{margin-top:19px}
+.rules-section:first-of-type{margin-top:0}
+.rules-section h3{
+  display:flex;align-items:center;gap:9px;margin:0 0 9px;
+  font-family:var(--font-cn);font-size:15px;font-weight:500;line-height:1.5;
+  letter-spacing:.12em;color:var(--gold-2);
+}
+.rules-section h3 em{
+  font-family:var(--font-cond);font-style:normal;font-size:10px;letter-spacing:.14em;
+  color:var(--muted-2);
+}
+.rules-section p{margin:0 0 8px;font-size:12px;line-height:1.95;color:var(--ivory-2)}
+.rules-cycle{
+  display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;
+  margin:0 0 13px;padding:11px 8px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+}
+.rules-cycle .cycle__node{width:38px;height:38px;font-size:17px}
+.rules-cycle .cycle__arrow{font-size:16px}
+.rules-table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.7;margin:6px 0 10px}
+.rules-table th,.rules-table td{
+  padding:8px 6px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;
+}
+.rules-table th{
+  font-family:var(--font-cn);font-size:11px;font-weight:500;letter-spacing:.1em;color:var(--muted);
+}
+.rules-table td{color:var(--ivory-2)}
+.rules-table td:first-child{font-family:var(--font-cn);color:var(--ivory);white-space:nowrap}
+.rules-table td:last-child{color:var(--muted);font-size:11px}
+.rules-table .win-emperor{color:var(--gold-2)}
+.rules-table .win-slave{color:#e0e4dc}
+.rules-callout{
+  margin-top:11px;padding:11px 13px;border-left:2px solid var(--gold);
+  background:rgba(201,164,90,.055);font-size:11px;line-height:1.85;color:var(--muted);
+}
+.rules-callout strong{color:var(--ivory-2);font-weight:600}
+.rules-callout--muted{border-left-color:rgba(238,230,210,.22);background:rgba(238,230,210,.03);color:var(--muted-2)}
+.rules-footnote{margin:15px 0 0;font-size:10px;line-height:1.8;letter-spacing:.03em;color:var(--muted-2)}
+
+/* Log modal */
+.modal .log-list{overflow:visible;padding-right:0}
+.log-modal-empty{display:flex;align-items:center;justify-content:center;min-height:150px;font-size:12px;color:var(--muted-2);text-align:center}
+
+/* Match result */
+.modal--result .modal__head{padding-bottom:8px}
+.match-result{text-align:center;padding:4px 0 2px}
+.match-result__verdict{
+  margin:6px 0 2px;font-family:var(--font-cn);font-weight:600;
+  font-size:clamp(38px,6vw,58px);line-height:1.25;letter-spacing:.16em;color:var(--gold-2);
+  text-shadow:0 0 40px rgba(201,164,90,.12);
+}
+.match-result__verdict.is-loss{color:#caa2a0;text-shadow:0 0 40px rgba(161,45,45,.13)}
+.match-result__sub{margin:5px 0 0;font-size:11px;line-height:1.8;letter-spacing:.12em;color:var(--muted)}
+.match-score{
+  display:flex;align-items:baseline;justify-content:center;gap:14px;
+  margin:20px 0 0;font-family:var(--font-display);
+}
+.match-score__side{font-family:var(--font-cn);font-size:16px;letter-spacing:.12em;color:var(--ivory-2)}
+.match-score__num{font-size:clamp(42px,7vw,64px);font-weight:600;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums}
+.match-score__num.is-win{color:var(--gold-2)}
+.match-score__colon{font-size:28px;color:var(--muted-2);line-height:1}
+.match-score__unit{text-align:center;margin-top:4px;font-size:9px;letter-spacing:.25em;color:var(--muted-2)}
+.match-breakdown{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:23px;text-align:left}
+.match-breakdown__col{border:1px solid var(--line);background:rgba(0,0,0,.16);padding:13px 14px}
+.match-breakdown__col h4{
+  margin:0 0 8px;font-family:var(--font-cn);font-size:13px;font-weight:500;
+  line-height:1.5;letter-spacing:.1em;color:var(--ivory);
+}
+.match-breakdown__col h4 span{color:var(--gold-2)}
+.match-breakdown__col dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:0;font-size:11px;line-height:1.7}
+.match-breakdown__col dt{color:var(--muted)}
+.match-breakdown__col dd{margin:0;color:var(--ivory-2);font-variant-numeric:tabular-nums}
+.match-breakdown__chips{
+  margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line-soft);
+  font-family:var(--font-cond);font-size:10px;letter-spacing:.12em;color:var(--muted);
+}
+.match-breakdown__chips strong{color:var(--gold-2);font-weight:600}
+.match-note{margin:17px 0 0;text-align:center;font-size:10px;line-height:1.8;letter-spacing:.04em;color:var(--muted-2)}
+
+/* Toast */
+.toast{
+  position:fixed;left:50%;bottom:24px;z-index:1500;transform:translate(-50%,20px);
+  max-width:min(calc(100vw - 28px),420px);padding:10px 17px;
+  border:1px solid var(--line-strong);background:rgba(8,12,10,.96);
+  color:var(--ivory-2);font-size:12px;line-height:1.6;letter-spacing:.04em;text-align:center;
+  box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;
+}
+.toast.is-visible{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .modal-backdrop{padding:10px}
+  .modal{max-height:92dvh}
+  .modal__head{padding:19px 17px 11px;gap:12px}
+  .modal__close{margin-right:-4px}
+  .modal__body{padding:2px 17px 17px}
+  .modal__foot{padding:12px 17px 17px;gap:8px}
+  .modal__foot .btn{min-width:0;flex:1;padding:10px 14px}
+  .rules-grid{grid-template-columns:1fr}
+  .rules-card{display:grid;grid-template-columns:88px 1fr;align-items:start;gap:10px}
+  .rules-card h4{margin:0}
+  .rules-table{font-size:11px}
+  .rules-table th,.rules-table td{padding:7px 4px}
+  .match-breakdown{grid-template-columns:1fr}
+  .menu-action{flex-direction:column;align-items:flex-start;gap:3px}
+  .menu-action small{text-align:left}
+}
+@media (max-width:420px){
+  .modal-backdrop{padding:7px}
+  .modal__title{font-size:21px}
+  .rules-lead{font-size:14px}
+  .rules-table td:first-child{white-space:normal}
+}
+
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M4 5.5c2.7-.9 5.3-.8 8 .5 2.7-1.3 5.3-1.4 8-.5v12.3c-2.7-.9-5.3-.8-8 .5-2.7-1.3-5.3-1.4-8-.5V5.5Z"/>
+    <path d="M12 6v12.3"/>
+  </symbol>
+  <symbol id="i-log" viewBox="0 0 24 24">
+    <path d="M6 4.5h12v15H6z"/>
+    <path d="M9 8.5h6M9 12h6M9 15.5h4"/>
+  </symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24">
+    <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/>
+    <path d="M15.5 9c1.2 1.5 1.2 4.5 0 6M18 6.5c2.5 2.8 2.5 8.2 0 11"/>
+  </symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24">
+    <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/>
+    <path d="m16 9.5 5 5m0-5-5 5"/>
+  </symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24">
+    <path d="M4 7h16M4 12h16M4 17h16"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6 6 12 12M18 6 6 18"/>
+  </symbol>
+
+  <symbol id="i-crown" viewBox="0 0 120 84">
+    <path fill="currentColor" d="M12 63 5 23l29 20L60 8l26 35 29-20-7 40Z"/>
+    <rect x="12" y="69" width="96" height="9" rx="2.5" fill="currentColor"/>
+    <circle cx="5" cy="20" r="5" fill="currentColor"/>
+    <circle cx="60" cy="5" r="6" fill="currentColor"/>
+    <circle cx="115" cy="20" r="5" fill="currentColor"/>
+    <circle cx="34" cy="52" r="3" fill="rgba(30,8,6,.65)"/>
+    <circle cx="60" cy="40" r="3.5" fill="rgba(30,8,6,.65)"/>
+    <circle cx="86" cy="52" r="3" fill="rgba(30,8,6,.65)"/>
+  </symbol>
+  <symbol id="i-citizen" viewBox="0 0 120 84">
+    <circle cx="60" cy="24" r="14" fill="currentColor"/>
+    <path fill="currentColor" d="M20 84c2-25 17-40 40-40s38 15 40 40Z"/>
+    <path fill="rgba(255,255,255,.22)" d="M60 10a14 14 0 0 0-14 14c0 4 2 8 5 10-2-9 2-19 14-23a14 14 0 0 0-5-1Z"/>
+  </symbol>
+  <symbol id="i-slave" viewBox="0 0 120 84">
+    <g fill="none" stroke="currentColor" stroke-width="6">
+      <rect x="8" y="31" width="48" height="23" rx="11.5"/>
+      <rect x="38" y="31" width="48" height="23" rx="11.5"/>
+      <rect x="68" y="31" width="44" height="23" rx="11.5"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="app" id="app">
+  <section class="screen title-screen" id="titleScreen">
+    <div class="bg-e" aria-hidden="true">E</div>
+    <div class="vertical-rule" aria-hidden="true">皇帝は市民に勝つ　市民は奴隷に勝つ　奴隷は皇帝に勝つ</div>
+
+    <header class="topbar topbar--title">
+      <div class="brand">
+        <span class="brand__mark"><span>E</span></span>
+        <span class="brand__text">
+          <strong>E牌</strong>
+          <small>SLAVE &amp; EMPEROR</small>
+        </span>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="titleRulesBtn" type="button" aria-label="游戏规则" title="游戏规则">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+        </button>
+        <button class="icon-btn sound-btn" type="button" data-sound-toggle aria-label="音效" title="音效">
+          <svg class="icon" aria-hidden="true"><use href="#i-sound"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="title-main">
+      <div class="hero-copy">
+        <div class="kicker">
+          <span class="kicker__line"></span>
+          <span>赌博默示录 · E CARD</span>
+          <span class="kicker__line"></span>
+        </div>
+        <h1 class="hero-title"><span class="hero-title__e">E</span><span class="hero-title__han">牌</span></h1>
+        <p class="hero-subtitle">奴隶与皇帝</p>
+        <p class="hero-lead">皇帝、市民、奴隶。<br>五张牌，一场读心之赌。</p>
+        <blockquote class="hero-quote" lang="ja">「皇帝は市民に勝つ。市民は奴隷に勝つ。奴隷は皇帝に勝つ。」</blockquote>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-art__halo"></div>
+        <div class="hero-art__diamond"><span>E</span></div>
+        <div class="hero-fan" id="heroFan"></div>
+        <div class="hero-art__caption">E-CARD / EMPEROR · CITIZEN · SLAVE</div>
+      </div>
+
+      <div class="hero-controls">
+        <div class="difficulty">
+          <div class="difficulty__head"><span>对手强度</span><span id="difficultyHint">老练</span></div>
+          <div class="segmented" id="difficultyGroup" role="radiogroup" aria-label="对手强度">
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-difficulty="easy">普通</button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="true" tabindex="0" data-difficulty="normal">老练</button>
+            <button class="segmented__btn" type="button" role="radio" aria-checked="false" tabindex="-1" data-difficulty="hard">恶魔</button>
+          </div>
+          <p class="difficulty__desc" id="difficultyDesc">会记住你的习惯，偶尔设局。</p>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn--primary btn--large" id="startBtn" type="button">入局<span class="btn__arrow" aria-hidden="true">→</span></button>
+          <div class="hero-meta">
+            <span>十二局决胜</span>
+            <span>每方各执皇帝、奴隶六轮</span>
+            <span id="recordText">初入赌局</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="title-footer">
+      <span>粉丝向网页改编 · 基于《赌博默示录》E牌</span>
+      <span>皇帝方胜 +1 · 奴隶方胜 +5</span>
+    </footer>
+  </section>
+
+  <section class="screen game-screen" id="gameScreen" hidden>
+    <header class="topbar topbar--game">
+      <div class="brand brand--small">
+        <span class="brand__mark"><span>E</span></span>
+        <span class="brand__text">
+          <strong>E牌</strong>
+          <small>SLAVE &amp; EMPEROR</small>
+        </span>
+      </div>
+      <div class="topbar__actions">
+        <button class="icon-btn" id="rulesBtn" type="button" aria-label="游戏规则" title="游戏规则">
+          <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+        </button>
+        <button class="icon-btn" id="logBtn" type="button" aria-label="查看牌谱" title="牌谱">
+          <svg class="icon" aria-hidden="true"><use href="#i-log"></use></svg>
+        </button>
+        <button class="icon-btn sound-btn" type="button" data-sound-toggle aria-label="音效" title="音效">
+          <svg class="icon" aria-hidden="true"><use href="#i-sound"></use></svg>
+        </button>
+        <button class="icon-btn" id="menuBtn" type="button" aria-label="对局菜单" title="菜单">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <div class="match-strip" aria-label="对局概览">
+        <div class="score score--player">
+          <div class="score__main"><span class="score__who">你</span><span class="score__value" id="playerChips">0</span></div>
+          <div class="score__sub"><span class="role-tag" id="playerRoleTag">皇帝方</span><span>筹码</span></div>
+        </div>
+        <div class="role-track-wrap">
+          <div class="role-track-head"><span id="matchStage">第 1 局 / 十二局决胜</span><span>你的身份</span></div>
+          <ol class="role-track" id="roleTrack" aria-label="你的身份顺序"></ol>
+        </div>
+        <div class="score score--ai">
+          <div class="score__main"><span class="score__value" id="aiChips">0</span><span class="score__who">利根川</span></div>
+          <div class="score__sub"><span>筹码</span><span class="role-tag role-tag--ai" id="aiRoleTag">奴隶方</span></div>
+        </div>
+      </div>
+
+      <main class="table-stage">
+        <div class="table" id="table">
+          <div class="ai-row">
+            <div class="seat seat--ai">
+              <span class="seat__monogram seat__monogram--ai">利</span>
+              <span class="seat__meta"><span class="seat__name">利根川</span><span class="seat__sub">帝爱 · 取立委员</span></span>
+            </div>
+            <div class="hand hand--ai" id="aiHand" aria-label="利根川的手牌"></div>
+            <div class="ai-status" id="aiStatus">手牌 0</div>
+          </div>
+
+          <section class="battlefield" aria-label="牌桌">
+            <div class="round-info">
+              <span class="round-pill" id="roundPill">准备发牌</span>
+              <span class="lead-pill" id="leadPill">等待入局</span>
+            </div>
+            <div class="arena" aria-label="出牌区">
+              <div class="arena-side">
+                <div class="arena-label"><span class="arena-label__glyph" id="aiArenaGlyph">奴</span><span>利根川</span></div>
+                <div class="slot" id="aiSlot"></div>
+              </div>
+              <div class="versus" aria-hidden="true">
+                <span class="versus__line"></span>
+                <span class="versus__diamond" id="versusDiamond"><span id="versusMark">E</span></span>
+                <span class="versus__line"></span>
+              </div>
+              <div class="arena-side">
+                <div class="arena-label"><span>你</span><span class="arena-label__glyph" id="playerArenaGlyph">皇</span></div>
+                <div class="slot" id="playerSlot"></div>
+              </div>
+            </div>
+            <div class="resolve-line" id="resolveLine" role="status" aria-live="polite">等待入局</div>
+          </section>
+
+          <div class="player-row">
+            <div class="seat seat--player">
+              <span class="seat__monogram">你</span>
+              <span class="seat__meta"><span class="seat__name">你</span><span class="seat__sub" id="playerObjective">避开奴隶，踏过市民。</span></span>
+            </div>
+            <div class="hand hand--player" id="playerHand" role="group" aria-label="你的手牌"></div>
+            <button class="btn btn--primary play-btn" id="playBtn" type="button" disabled>落牌</button>
+          </div>
+
+          <div class="table-curtain" id="stageCurtain" hidden>
+            <div class="curtain-inner" role="dialog" aria-modal="true" aria-labelledby="curtainTitle">
+              <p class="curtain-kicker" id="curtainKicker"></p>
+              <div class="curtain-seal" id="curtainSeal">皇</div>
+              <h2 class="curtain-title" id="curtainTitle"></h2>
+              <p class="curtain-detail" id="curtainDetail"></p>
+              <p class="curtain-note" id="curtainNote"></p>
+              <button class="btn btn--primary" id="curtainBtn" type="button">落座</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-caption" aria-hidden="true">E-CARD · 皇帝 / 市民 / 奴隶</div>
+      </main>
+
+      <aside class="side-panel">
+        <section class="panel identity-panel" aria-labelledby="identityTitle">
+          <div class="panel__eyebrow">当前身份</div>
+          <div class="identity-panel__body">
+            <div class="identity-seal" id="identitySeal">皇</div>
+            <div>
+              <h2 id="identityTitle">你执皇帝方</h2>
+              <p id="identityText">让皇帝避开奴隶，或让市民处决奴隶。</p>
+            </div>
+          </div>
+          <div class="stakes-line"><span>本局赏金</span><span>皇帝 +1</span><span>奴隶 +5</span></div>
+        </section>
+
+        <section class="panel legend-panel" aria-label="相克关系">
+          <div class="panel__eyebrow">相克</div>
+          <div class="cycle">
+            <span class="cycle__node cycle__node--emperor">皇</span><span class="cycle__arrow">›</span>
+            <span class="cycle__node cycle__node--citizen">民</span><span class="cycle__arrow">›</span>
+            <span class="cycle__node cycle__node--slave">奴</span><span class="cycle__arrow">›</span>
+            <span class="cycle__node cycle__node--emperor">皇</span>
+          </div>
+          <p class="legend-note">只有「奴隶 × 皇帝」才是奴隶方胜。其余非和局，皆为皇帝方胜。</p>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="logTitle">
+          <div class="panel__head">
+            <div><div class="panel__eyebrow">牌谱</div><h2 id="logTitle">对局记录</h2></div>
+            <span class="panel__meta" id="logMeta">0 局</span>
+          </div>
+          <div class="log-list" id="sideLog"></div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="sr-only" id="screenReaderStatus" aria-live="polite"></div>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><div style="padding:24px;color:#eee6d4;background:#060807;font-family:sans-serif">需要启用 JavaScript 才能进入赌局。</div></noscript>
+<script>
+(() => {
+  'use strict';
+
+  /* ------------------------------------------------------------
+     Constants
+     ------------------------------------------------------------ */
+  const CARD_META = {
+    emperor: { name: '皇帝', glyph: '皇', en: 'EMPEROR', cls: 'emperor', icon: 'i-crown', special: true, aria: '皇帝，特殊牌' },
+    citizen: { name: '市民', glyph: '民', en: 'CITIZEN', cls: 'citizen', icon: 'i-citizen', special: false, aria: '市民' },
+    slave:   { name: '奴隶', glyph: '奴', en: 'SLAVE',   cls: 'slave',   icon: 'i-slave',   special: true, aria: '奴隶，特殊牌' }
+  };
+  const DIFFICULTY = {
+    easy:   { name: '普通', desc: '凭本能落牌，很少读你。', gamma: 0,    priorStrength: 5,   mix: 1 },
+    normal: { name: '老练', desc: '会记住你的习惯，偶尔设局。', gamma: 1.15, priorStrength: 3.2, mix: .18 },
+    hard:   { name: '恶魔', desc: '像利根川一样读心，专挑你的破绽。', gamma: 2.1, priorStrength: 2.1, mix: .08 }
+  };
+  const PRIOR = [0.18, 0.21, 0.23, 0.21, 0.17];
+  const MATCH_GAMES = 12;
+  const ROLE_BLOCK = 3;
+  const LS_KEYS = {
+    sound: 'ecard.sound.v1',
+    difficulty: 'ecard.difficulty.v1',
+    record: 'ecard.record.v1'
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const debugMode = params.has('debug');
+  const fastMode = debugMode && params.has('fast');
+  let debugNextAiTarget = null;
+
+  /* ------------------------------------------------------------
+     Small utilities & RNG
+     ------------------------------------------------------------ */
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function next() {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const seedParam = params.get('seed');
+  let random = seedParam !== null ? mulberry32(parseInt(seedParam, 10) || 1) : Math.random;
+
+  function normalize(list) {
+    const total = list.reduce((sum, value) => sum + value, 0) || 1;
+    return list.map(value => value / total);
+  }
+
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+
+  function sampleIndex(weights) {
+    const total = weights.reduce((sum, value) => sum + value, 0) || 1;
+    let roll = random() * total;
+    for (let i = 0; i < weights.length; i += 1) {
+      roll -= weights[i];
+      if (roll < 0) return i;
+    }
+    return weights.length - 1;
+  }
+
+  function pad2(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function metaOf(type) {
+    return CARD_META[type] || CARD_META.citizen;
+  }
+
+  const opposite = role => (role === 'emperor' ? 'slave' : 'emperor');
+  const roleLabel = role => (role === 'emperor' ? '皇帝方' : '奴隶方');
+  const roleName = role => (role === 'emperor' ? '皇帝' : '奴隶');
+  const roleGlyph = role => (role === 'emperor' ? '皇' : '奴');
+
+  /* ------------------------------------------------------------
+     State, storage, timers
+     ------------------------------------------------------------ */
+  const state = {
+    screen: 'title',
+    sound: true,
+    difficulty: 'normal',
+    record: { matches: 0, wins: 0, losses: 0 },
+    match: null,
+    modal: null,
+    selectedCardId: null
+  };
+
+  const store = {
+    read(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
+      } catch (error) {
+        return fallback;
+      }
+    },
+    write(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (error) {
+        /* Private browsing / file mode can refuse storage. The game still works. */
+      }
+    }
+  };
+
+  function loadSettings() {
+    const sound = store.read(LS_KEYS.sound, true);
+    if (typeof sound === 'boolean') state.sound = sound;
+
+    const difficulty = store.read(LS_KEYS.difficulty, 'normal');
+    if (DIFFICULTY[difficulty]) state.difficulty = difficulty;
+
+    const record = store.read(LS_KEYS.record, null);
+    if (record && typeof record === 'object') {
+      state.record = {
+        matches: Math.max(0, Number(record.matches) || 0),
+        wins: Math.max(0, Number(record.wins) || 0),
+        losses: Math.max(0, Number(record.losses) || 0)
+      };
+    }
+  }
+
+  const pace = ms => (fastMode ? Math.min(ms, 25) : ms);
+  let timers = [];
+
+  function later(fn, ms) {
+    const id = setTimeout(() => {
+      timers = timers.filter(timer => timer !== id);
+      if (state.modal) {
+        later(fn, 160);
+        return;
+      }
+      fn();
+    }, pace(ms));
+    timers.push(id);
+  }
+
+  function clearTimers() {
+    timers.forEach(timer => clearTimeout(timer));
+    timers = [];
+  }
+
+  /* ------------------------------------------------------------
+     DOM cache
+     ------------------------------------------------------------ */
+  const D = {};
+
+  function cacheDom() {
+    D.titleScreen = $('#titleScreen');
+    D.gameScreen = $('#gameScreen');
+    D.heroFan = $('#heroFan');
+    D.difficultyGroup = $('#difficultyGroup');
+    D.difficultyButtons = $$('.segmented__btn');
+    D.difficultyHint = $('#difficultyHint');
+    D.difficultyDesc = $('#difficultyDesc');
+    D.startBtn = $('#startBtn');
+    D.recordText = $('#recordText');
+    D.titleRulesBtn = $('#titleRulesBtn');
+    D.rulesBtn = $('#rulesBtn');
+    D.logBtn = $('#logBtn');
+    D.menuBtn = $('#menuBtn');
+    D.playerChips = $('#playerChips');
+    D.aiChips = $('#aiChips');
+    D.playerRoleTag = $('#playerRoleTag');
+    D.aiRoleTag = $('#aiRoleTag');
+    D.matchStage = $('#matchStage');
+    D.roleTrack = $('#roleTrack');
+    D.aiHand = $('#aiHand');
+    D.aiStatus = $('#aiStatus');
+    D.playerHand = $('#playerHand');
+    D.playBtn = $('#playBtn');
+    D.playerObjective = $('#playerObjective');
+    D.identitySeal = $('#identitySeal');
+    D.identityTitle = $('#identityTitle');
+    D.identityText = $('#identityText');
+    D.roundPill = $('#roundPill');
+    D.leadPill = $('#leadPill');
+    D.aiArenaGlyph = $('#aiArenaGlyph');
+    D.playerArenaGlyph = $('#playerArenaGlyph');
+    D.aiSlot = $('#aiSlot');
+    D.playerSlot = $('#playerSlot');
+    D.versusDiamond = $('#versusDiamond');
+    D.versusMark = $('#versusMark');
+    D.resolveLine = $('#resolveLine');
+    D.table = $('#table');
+    D.tableStage = $('.table-stage');
+    D.stageCurtain = $('#stageCurtain');
+    D.curtainInner = $('.curtain-inner');
+    D.curtainKicker = $('#curtainKicker');
+    D.curtainSeal = $('#curtainSeal');
+    D.curtainTitle = $('#curtainTitle');
+    D.curtainDetail = $('#curtainDetail');
+    D.curtainNote = $('#curtainNote');
+    D.curtainBtn = $('#curtainBtn');
+    D.sideLog = $('#sideLog');
+    D.logMeta = $('#logMeta');
+    D.modalRoot = $('#modalRoot');
+    D.toast = $('#toast');
+    D.screenReaderStatus = $('#screenReaderStatus');
+    D.soundButtons = $$('[data-sound-toggle]');
+    D.gameTopbar = D.gameScreen.querySelector('.topbar--game');
+    D.matchStrip = D.gameScreen.querySelector('.match-strip');
+    D.aiRow = D.table.querySelector('.ai-row');
+    D.battlefield = D.table.querySelector('.battlefield');
+    D.playerRow = D.table.querySelector('.player-row');
+    D.stageInertTargets = [D.gameTopbar, D.matchStrip, D.aiRow, D.battlefield, D.playerRow].filter(Boolean);
+  }
+
+  let soundUid = 0;
+
+  /* ------------------------------------------------------------
+     Sound — all sounds are synthesised locally, no external files
+     ------------------------------------------------------------ */
+  const AudioFX = {
+    ctx: null,
+    master: null,
+    noiseBuf: null,
+
+    arm() {
+      if (state.sound) this.init();
+    },
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return this.ctx;
+      }
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      try {
+        this.ctx = new Ctor();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.5;
+        this.master.connect(this.ctx.destination);
+      } catch (error) {
+        this.ctx = null;
+        this.master = null;
+      }
+      return this.ctx;
+    },
+
+    ensure() {
+      if (!state.sound) return null;
+      const ctx = this.init();
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    },
+
+    tone(freq, dur, type = 'sine', gain = 0.05, slideTo = null, when = 0) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const t0 = ctx.currentTime + Math.max(0, when || 0);
+      const osc = ctx.createOscillator();
+      const envelope = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+      envelope.gain.setValueAtTime(0.0001, t0);
+      envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(envelope);
+      envelope.connect(this.master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.04);
+    },
+
+    noise(dur = 0.1, gain = 0.04, filterType = 'highpass', freq = 1200, when = 0) {
+      const ctx = this.ctx;
+      if (!ctx) return;
+      if (!this.noiseBuf) {
+        const length = Math.floor(ctx.sampleRate * 1.2);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buffer;
+      }
+      const t0 = ctx.currentTime + Math.max(0, when || 0);
+      const source = ctx.createBufferSource();
+      source.buffer = this.noiseBuf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(freq, t0);
+      const envelope = ctx.createGain();
+      envelope.gain.setValueAtTime(gain, t0);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      source.connect(filter);
+      filter.connect(envelope);
+      envelope.connect(this.master);
+      source.start(t0);
+      source.stop(t0 + dur + 0.03);
+    },
+
+    play(name) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        switch (name) {
+          case 'select':
+            this.tone(820, 0.045, 'triangle', 0.026);
+            break;
+          case 'click':
+            this.tone(520, 0.04, 'triangle', 0.018);
+            break;
+          case 'deal':
+            this.noise(0.065, 0.028, 'highpass', 1200);
+            this.noise(0.055, 0.02, 'highpass', 1700, 0.065);
+            break;
+          case 'place':
+            this.noise(0.06, 0.034, 'lowpass', 700);
+            this.tone(145, 0.13, 'sine', 0.06, 86);
+            break;
+          case 'flip':
+            this.noise(0.085, 0.04, 'highpass', 900);
+            this.tone(610, 0.12, 'triangle', 0.024, null, 0.015);
+            break;
+          case 'draw':
+            this.tone(196, 0.18, 'sine', 0.032);
+            this.tone(164, 0.22, 'sine', 0.028, null, 0.09);
+            break;
+          case 'emperor':
+            this.noise(0.09, 0.04, 'lowpass', 520);
+            this.tone(196, 0.34, 'triangle', 0.05, 147);
+            break;
+          case 'slave':
+            this.noise(0.15, 0.055, 'lowpass', 280);
+            this.tone(73, 0.55, 'sine', 0.095, 41);
+            this.tone(622, 0.32, 'triangle', 0.024, null, 0.035);
+            break;
+          case 'win':
+            this.tone(392, 0.3, 'sine', 0.042);
+            this.tone(523, 0.4, 'sine', 0.038, null, 0.12);
+            this.tone(659, 0.55, 'sine', 0.032, null, 0.24);
+            break;
+          case 'lose':
+            this.tone(196, 0.35, 'triangle', 0.042, 147);
+            this.tone(139, 0.46, 'sine', 0.038, null, 0.18);
+            break;
+          case 'start':
+            this.tone(440, 0.15, 'triangle', 0.038);
+            this.tone(660, 0.25, 'triangle', 0.028, null, 0.1);
+            break;
+          case 'curtain':
+            this.noise(0.16, 0.026, 'lowpass', 420);
+            this.tone(261, 0.3, 'sine', 0.03, 196);
+            break;
+          case 'chip':
+            this.tone(1320, 0.04, 'triangle', 0.02);
+            break;
+          default:
+            break;
+        }
+      } catch (error) {
+        /* Sound is optional. Never let it interrupt the game. */
+      }
+    }
+  };
+
+  function playSfx(name) {
+    AudioFX.play(name);
+  }
+
+  /* ------------------------------------------------------------
+     Card markup
+     ------------------------------------------------------------ */
+  function cardFaceHTML(type) {
+    const meta = metaOf(type);
+    return `<span class="card-face card-face--${meta.cls}" aria-hidden="true">
+      <span class="card-corner card-corner--tl">E</span>
+      <span class="card-corner card-corner--br">E</span>
+      <span class="card-crest"><svg class="icon" viewBox="0 0 120 84" aria-hidden="true" focusable="false"><use href="#${meta.icon}"></use></svg></span>
+      <span class="card-glyph">${meta.glyph}</span>
+      <span class="card-name">${meta.name}</span>
+      <span class="card-en">${meta.en}</span>
+    </span>`;
+  }
+
+  function backHTML() {
+    return `<span class="card-face card-face--back" aria-hidden="true">
+      <span class="back-frame"></span>
+      <span class="back-mark">E</span>
+    </span>`;
+  }
+
+  function staticCardHTML(type, extraClass = '') {
+    return `<div class="card ${extraClass}" aria-hidden="true">${cardFaceHTML(type)}</div>`;
+  }
+
+  function canPickCard() {
+    const current = state.match && state.match.current;
+    return !!(current && !current.finished && current.phase === 'player-pick');
+  }
+
+  function playerCardHTML(card, index, animate) {
+    const meta = metaOf(card.type);
+    const selected = state.selectedCardId === card.id;
+    const disabled = !canPickCard();
+    const classes = ['card', 'hand-card'];
+    if (animate) classes.push('is-dealt');
+    if (selected) classes.push('is-selected');
+    const style = animate ? ` style="--deal-delay:${index * 38}ms"` : '';
+    return `<button type="button" class="${classes.join(' ')}" data-card-id="${card.id}" data-card-type="${card.type}"${style}
+      aria-label="${meta.aria}" aria-pressed="${selected}"${disabled ? ' disabled' : ''}>${cardFaceHTML(card.type)}</button>`;
+  }
+
+  function aiBackHTML(index, animate) {
+    const style = animate ? ` style="--deal-delay:${index * 42 + 55}ms"` : '';
+    return `<div class="card card--ai-back${animate ? ' is-dealt' : ''}" aria-hidden="true"${style}>${backHTML()}</div>`;
+  }
+
+  function renderHero() {
+    if (!D.heroFan) return;
+    D.heroFan.innerHTML = ['citizen', 'emperor', 'slave']
+      .map(type => staticCardHTML(type, `hero-card hero-card--${type}`))
+      .join('');
+  }
+
+  /* ------------------------------------------------------------
+     Title / settings rendering
+     ------------------------------------------------------------ */
+  function updateSoundButtons() {
+    if (!D.soundButtons) return;
+    D.soundButtons.forEach(button => {
+      button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#i-${state.sound ? 'sound' : 'mute'}"></use></svg>`;
+      button.setAttribute('aria-label', state.sound ? '关闭音效' : '开启音效');
+      button.setAttribute('aria-pressed', String(state.sound));
+      button.title = state.sound ? '关闭音效' : '开启音效';
+    });
+  }
+
+  function renderTitle() {
+    if (!D.difficultyButtons) return;
+    D.difficultyButtons.forEach(button => {
+      const active = button.dataset.difficulty === state.difficulty;
+      button.setAttribute('aria-checked', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    const difficulty = DIFFICULTY[state.difficulty] || DIFFICULTY.normal;
+    D.difficultyHint.textContent = difficulty.name;
+    D.difficultyDesc.textContent = difficulty.desc;
+    D.recordText.textContent = state.record.matches
+      ? `战绩 ${state.record.wins} 胜 ${state.record.losses} 负`
+      : '初入赌局';
+    updateSoundButtons();
+  }
+
+  function selectDifficulty(name) {
+    if (!DIFFICULTY[name] || state.difficulty === name) return;
+    state.difficulty = name;
+    store.write(LS_KEYS.difficulty, name);
+    renderTitle();
+    playSfx('click');
+  }
+
+  /* ------------------------------------------------------------
+     Opponent brain (位置预测 + 针对玩家习惯的读心)
+     ------------------------------------------------------------ */
+  function playerSpecialDistribution(role, match) {
+    const counts = [0, 0, 0, 0, 0];
+
+    match.games.forEach(game => {
+      if (!game.finished || game.playerRole !== role) return;
+      if (game.playerSpecialRound) {
+        counts[game.playerSpecialRound - 1] += 1;
+      } else {
+        const roundsPlayed = game.rounds.length;
+        const remaining = 5 - roundsPlayed;
+        if (remaining > 0) {
+          for (let i = roundsPlayed; i < 5; i += 1) counts[i] += 0.42 / remaining;
+        }
+      }
+    });
+
+    const difficulty = DIFFICULTY[match.difficulty] || DIFFICULTY.normal;
+    const strength = difficulty.priorStrength;
+    const posterior = counts.map((count, index) => count + PRIOR[index] * strength);
+    return normalize(posterior);
+  }
+
+  function chooseAiTarget(match, current) {
+    if (debugNextAiTarget !== null) {
+      const forced = debugNextAiTarget;
+      debugNextAiTarget = null;
+      return clamp(forced, 1, 5);
+    }
+
+    const difficulty = DIFFICULTY[match.difficulty] || DIFFICULTY.normal;
+    if (difficulty.gamma === 0) return 1 + Math.floor(random() * 5);
+
+    const predicted = playerSpecialDistribution(current.playerRole, match);
+    const gamma = difficulty.gamma;
+    let weights;
+
+    if (current.aiRole === 'slave') {
+      // 奴隶方的目标：押在玩家最可能打出皇帝的那一手。
+      weights = predicted.map(value => Math.pow(Math.max(value, 0.0005), gamma));
+    } else {
+      // 皇帝方的目标：避开玩家最可能打出奴隶的那一手。
+      weights = predicted.map(value => Math.pow(Math.max(1 - value, 0.0005), gamma));
+    }
+
+    weights = normalize(weights);
+    const mix = difficulty.mix;
+    const blended = normalize(weights.map(value => (1 - mix) * value + mix / 5));
+    return sampleIndex(blended) + 1;
+  }
+
+  function aiChooseCard(current) {
+    const hand = current.aiHand;
+    if (!hand || !hand.length) return null;
+    const special = hand.find(card => card.type !== 'citizen');
+    if (!special) return hand[Math.floor(random() * hand.length)] || null;
+    if (hand.length === 1) return special;
+    if (current.round >= current.aiTarget) return special;
+    const citizens = hand.filter(card => card.type === 'citizen');
+    return citizens.length ? citizens[Math.floor(random() * citizens.length)] : special;
+  }
+
+  function aiPlay(current) {
+    if (!current || current.aiCard) return;
+    const card = aiChooseCard(current);
+    if (!card) return;
+    current.aiCard = card;
+    current.aiHand = current.aiHand.filter(item => item.id !== card.id);
+  }
+
+  /* ------------------------------------------------------------
+     Rendering — HUD
+     ------------------------------------------------------------ */
+  function renderHud() {
+    const match = state.match;
+    if (!match) return;
+
+    const current = match.current;
+    const plannedNumber = Math.min(match.games.length + 1, match.roles.length);
+    const playerRole = current
+      ? current.playerRole
+      : (match.roles[plannedNumber - 1] || match.roles[0] || 'emperor');
+    const aiRole = current ? current.aiRole : opposite(playerRole);
+
+    D.playerChips.textContent = String(match.chips.player);
+    D.aiChips.textContent = String(match.chips.ai);
+
+    D.playerRoleTag.className = `role-tag${playerRole === 'slave' ? ' role-tag--slave' : ''}`;
+    D.playerRoleTag.textContent = roleLabel(playerRole);
+    D.aiRoleTag.className = `role-tag role-tag--ai${aiRole === 'slave' ? ' role-tag--slave' : ''}`;
+    D.aiRoleTag.textContent = roleLabel(aiRole);
+
+    if (current && current.number > MATCH_GAMES) {
+      D.matchStage.textContent = `加赛 · 第 ${current.number} 局`;
+    } else {
+      const number = current ? current.number : plannedNumber;
+      D.matchStage.textContent = `第 ${Math.min(number, MATCH_GAMES)} 局 / 十二局决胜`;
+    }
+
+    D.identitySeal.textContent = roleGlyph(playerRole);
+    D.identitySeal.className = `identity-seal${playerRole === 'slave' ? ' seal--slave' : ''}`;
+    D.identityTitle.textContent = `你执${roleLabel(playerRole)}`;
+    D.identityText.textContent = playerRole === 'emperor'
+      ? '让皇帝避开奴隶，或让市民处决奴隶。'
+      : '唯一的胜机：用奴隶撞上皇帝的出牌。';
+    D.playerObjective.textContent = playerRole === 'emperor'
+      ? '避开奴隶，踏过市民。'
+      : '唯一胜机：弑君。';
+    D.playerArenaGlyph.textContent = roleGlyph(playerRole);
+    D.aiArenaGlyph.textContent = roleGlyph(aiRole);
+
+    renderRoleTrack();
+  }
+
+  function renderRoleTrack() {
+    const match = state.match;
+    if (!match) {
+      D.roleTrack.innerHTML = '';
+      D.roleTrack.classList.remove('has-extra');
+      return;
+    }
+    D.roleTrack.classList.toggle('has-extra', match.roles.length > MATCH_GAMES);
+    const currentNumber = match.current ? match.current.number : 1;
+    D.roleTrack.innerHTML = match.roles.map((role, index) => {
+      const number = index + 1;
+      const extra = number > MATCH_GAMES;
+      const game = match.games.find(item => item.number === number && item.finished);
+      const isCurrent = currentNumber === number;
+      let classes = 'role-slot';
+      if (extra) classes += ' is-extra';
+      if (game) classes += ' is-done';
+      if (isCurrent) classes += ' is-current';
+      if (game) classes += game.playerWon ? ' is-win' : ' is-loss';
+      const status = game
+        ? (game.playerWon ? '胜' : '负')
+        : (isCurrent && match.current && !match.current.finished ? '进行中' : '未开始');
+      const label = `${extra ? '加赛' : `第 ${number} 局`}：你执${roleLabel(role)}，${status}`;
+      return `<li class="${classes}" data-role="${role}" title="${label}" aria-label="${label}">
+        <span class="role-slot__num">${extra ? '加' : number}</span>
+        <span class="role-slot__glyph">${roleGlyph(role)}</span>
+      </li>`;
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------
+     Rendering — hands, arena, status
+     ------------------------------------------------------------ */
+  function renderHands(options = {}) {
+    const animate = !!options.animate;
+    const match = state.match;
+    const current = match && match.current;
+    if (!current) {
+      D.playerHand.innerHTML = '';
+      D.aiHand.innerHTML = '';
+      D.aiHand.setAttribute('aria-label', '利根川的手牌');
+      D.aiStatus.textContent = '手牌 0';
+      return;
+    }
+
+    D.playerHand.innerHTML = current.playerHand
+      .map((card, index) => playerCardHTML(card, index, animate))
+      .join('');
+    D.aiHand.innerHTML = current.aiHand
+      .map((card, index) => aiBackHTML(index, animate))
+      .join('');
+    D.aiHand.setAttribute('aria-label', `利根川的手牌，剩余 ${current.aiHand.length} 张`);
+    D.aiStatus.textContent = current.finished ? '本局结束' : `手牌 ${current.aiHand.length}`;
+  }
+
+  function renderSlot(slot, card, isAI, revealed, result, role) {
+    const owner = isAI ? '利根川' : '你';
+    if (!card) {
+      slot.className = 'slot';
+      slot.setAttribute('aria-label', `${owner}等待落牌`);
+      slot.innerHTML = '';
+      return;
+    }
+
+    let classes = 'slot is-filled';
+    if (result) {
+      if (result.draw) classes += ' slot--draw';
+      else classes += result.side === role ? ' slot--win' : ' slot--lose';
+    }
+    slot.className = classes;
+
+    if (revealed) {
+      const meta = metaOf(card.type);
+      slot.setAttribute('aria-label', `${owner}打出${meta.name}`);
+      slot.innerHTML = `<div class="card slot-card flip-reveal">${cardFaceHTML(card.type)}</div>`;
+    } else {
+      slot.setAttribute('aria-label', `${owner}已落牌`);
+      slot.innerHTML = `<div class="card slot-card">${backHTML()}</div>`;
+    }
+  }
+
+  function renderArena() {
+    const match = state.match;
+    const current = match && match.current;
+
+    if (!current) {
+      D.roundPill.textContent = '准备发牌';
+      D.leadPill.textContent = '等待入局';
+      renderSlot(D.aiSlot, null, true, false, null, null);
+      renderSlot(D.playerSlot, null, false, false, null, null);
+      D.versusMark.textContent = 'E';
+      D.versusDiamond.className = 'versus__diamond';
+      return;
+    }
+
+    let roundText = current.round ? `第 ${current.round} 手` : '准备发牌';
+    let leadText = '等待入局';
+
+    if (current.finished || current.phase === 'resolved') {
+      leadText = current.result && current.result.draw ? '和局' : '本局结束';
+    } else if (current.phase === 'ai-lead') {
+      leadText = '利根川正在落牌';
+    } else if (current.phase === 'player-pick' && current.lead === 'ai') {
+      leadText = '利根川已落牌';
+    } else if (current.phase === 'player-pick') {
+      leadText = '你先落牌';
+    } else if (current.phase === 'ai-second') {
+      leadText = '利根川正在落牌';
+    } else if (current.phase === 'reveal-pending') {
+      leadText = '双方已落牌';
+    } else if (current.phase === 'revealing') {
+      leadText = '翻牌';
+    } else if (current.round > 0) {
+      leadText = current.round % 2 === 1 ? '皇帝方先落牌' : '奴隶方先落牌';
+    }
+
+    D.roundPill.textContent = roundText;
+    D.leadPill.textContent = leadText;
+
+    renderSlot(D.aiSlot, current.aiCard, true, current.revealed, current.result, current.aiRole);
+    renderSlot(D.playerSlot, current.playerCard, false, current.revealed, current.result, current.playerRole);
+
+    if (current.result) {
+      D.versusMark.textContent = current.result.stamp;
+      D.versusDiamond.className = `versus__diamond is-stamp is-${current.result.draw ? 'draw' : current.result.side}`;
+    } else {
+      D.versusMark.textContent = 'E';
+      D.versusDiamond.className = 'versus__diamond';
+    }
+  }
+
+  function markArenaResult(current) {
+    const result = current.result;
+    if (!result) return;
+
+    const mark = (slot, role) => {
+      slot.classList.add('is-filled');
+      if (result.draw) slot.classList.add('slot--draw');
+      else slot.classList.add(result.side === role ? 'slot--win' : 'slot--lose');
+    };
+
+    mark(D.aiSlot, current.aiRole);
+    mark(D.playerSlot, current.playerRole);
+    D.versusMark.textContent = result.stamp;
+    D.versusDiamond.className = `versus__diamond is-stamp is-${result.draw ? 'draw' : result.side}`;
+    D.leadPill.textContent = result.draw ? '和局' : '本局结束';
+    if (result.draw) {
+      D.aiSlot.setAttribute('aria-label', `利根川打出${metaOf(current.aiCard.type).name}`);
+      D.playerSlot.setAttribute('aria-label', `你打出${metaOf(current.playerCard.type).name}`);
+    } else {
+      D.aiSlot.setAttribute('aria-label', `利根川打出${metaOf(current.aiCard.type).name}`);
+      D.playerSlot.setAttribute('aria-label', `你打出${metaOf(current.playerCard.type).name}`);
+    }
+  }
+
+  function renderPhaseText() {
+    const match = state.match;
+    const current = match && match.current;
+    let text = '等待入局';
+    let cls = 'resolve-line';
+
+    if (current) {
+      if (current.phase === 'dealing') {
+        text = '发牌中…';
+      } else if (current.phase === 'ai-lead') {
+        text = '利根川正在落牌…';
+      } else if (current.phase === 'player-pick') {
+        const selected = current.playerHand.find(card => card.id === state.selectedCardId);
+        if (selected) {
+          text = `已选：${metaOf(selected.type).name}。${current.lead === 'ai' ? '利根川已落牌。' : '你先落牌。'}按下「落牌」交出。`;
+        } else {
+          text = current.lead === 'ai' ? '利根川已落牌。轮到你——选择一张手牌。' : '你先落牌——选择一张手牌。';
+        }
+      } else if (current.phase === 'ai-second') {
+        text = '利根川正在落牌…';
+      } else if (current.phase === 'reveal-pending') {
+        text = '双方已落牌…';
+      } else if (current.phase === 'revealing') {
+        text = '翻开…';
+      } else if (current.phase === 'resolved' || current.phase === 'game-over') {
+        if (current.result) {
+          text = current.result.detail;
+          if (current.result.draw) cls += ' is-draw';
+          else cls += current.playerWon ? ' is-player-win' : ' is-player-lose';
+        }
+      } else if (current.result) {
+        text = current.result.detail;
+      }
+    }
+
+    D.resolveLine.textContent = text;
+    D.resolveLine.className = cls;
+
+    const pickable = canPickCard();
+    const hasSelected = !!(current && current.playerHand.some(card => card.id === state.selectedCardId));
+    D.playBtn.disabled = !(pickable && hasSelected);
+    D.playBtn.setAttribute('aria-disabled', String(D.playBtn.disabled));
+  }
+
+  function renderAll() {
+    renderHud();
+    renderHands();
+    renderArena();
+    renderPhaseText();
+    renderLogs();
+  }
+
+  /* ------------------------------------------------------------
+     Log
+     ------------------------------------------------------------ */
+  function logHTML() {
+    const match = state.match;
+    if (!match || !match.games.length) {
+      return `<div class="empty-log">牌局尚未开始。<br>落牌之后，这里会留下每一手的记录。</div>`;
+    }
+
+    return match.games.map(game => {
+      const title = game.number > MATCH_GAMES ? `加赛 · 第 ${game.number} 局` : `第 ${game.number} 局`;
+      const role = `你执${roleLabel(game.playerRole)}`;
+      const outcome = game.finished
+        ? `<span class="log-game__outcome${game.playerWon ? '' : ' is-loss'}">${game.playerWon ? '胜' : '负'}</span>`
+        : `<span class="log-game__outcome is-live">进行中</span>`;
+
+      const rounds = game.rounds.map(round => {
+        const playerName = metaOf(round.playerType).name;
+        const aiName = metaOf(round.aiType).name;
+        let result = '和';
+        let resultClass = 'is-draw';
+        if (!round.draw) {
+          if (round.winningRole === 'slave') {
+            result = '弑';
+            resultClass = 'is-slave';
+          } else {
+            result = '皇胜';
+            resultClass = 'is-emperor';
+          }
+        }
+        return `<li class="log-round">
+          <span class="log-round__no">${pad2(round.round)}</span>
+          <span class="log-round__cards"><span class="log-card--${round.playerType}">你 ${playerName}</span><i>×</i><span class="log-card--${round.aiType}">利 ${aiName}</span></span>
+          <span class="log-round__result ${resultClass}">${result}</span>
+        </li>`;
+      }).join('');
+
+      return `<div class="log-game">
+        <div class="log-game__head">
+          <span class="log-game__title">${title}</span>
+          <span class="log-game__role">${role}</span>
+          ${outcome}
+        </div>
+        ${rounds ? `<ol class="log-rounds">${rounds}</ol>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function renderLogs() {
+    if (!D.sideLog) return;
+    const nearBottom = D.sideLog.scrollHeight - D.sideLog.scrollTop - D.sideLog.clientHeight < 72;
+    D.sideLog.innerHTML = logHTML();
+    if (nearBottom) D.sideLog.scrollTop = D.sideLog.scrollHeight;
+    if (D.logMeta) {
+      D.logMeta.textContent = state.match && state.match.games.length
+        ? `${state.match.games.length} 局`
+        : '0 局';
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Curtain / inert / focus helpers
+     ------------------------------------------------------------ */
+  function setStageInert(flag) {
+    D.stageInertTargets.forEach(node => {
+      if (node) node.inert = flag;
+    });
+  }
+
+  function focusPick() {
+    if (state.modal) return;
+    if (!D.stageCurtain.hidden) return;
+    const current = state.match && state.match.current;
+    if (!current || current.phase !== 'player-pick' || current.finished) return;
+    const first = D.playerHand.querySelector('button.card:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function shakeTable(ms) {
+    if (!D.table || !D.table.animate) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    D.table.classList.remove('is-shaking');
+    void D.table.offsetWidth;
+    D.table.classList.add('is-shaking');
+    setTimeout(() => D.table.classList.remove('is-shaking'), ms);
+  }
+
+  /* ------------------------------------------------------------
+     Round evaluation
+     ------------------------------------------------------------ */
+  function determineOutcome(playerCard, aiCard) {
+    if (playerCard.type === 'citizen' && aiCard.type === 'citizen') {
+      return {
+        draw: true,
+        stamp: '和',
+        label: '市民对市民',
+        detail: '市民对市民 · 和局，双方弃牌',
+        side: null,
+        short: '和',
+        cls: 'draw'
+      };
+    }
+
+    const hasSlave = playerCard.type === 'slave' || aiCard.type === 'slave';
+    const hasEmperor = playerCard.type === 'emperor' || aiCard.type === 'emperor';
+
+    if (hasSlave && hasEmperor) {
+      return {
+        draw: false,
+        stamp: '弑',
+        label: '奴隶弑君',
+        detail: '奴隶弑君 · 奴隶方胜',
+        side: 'slave',
+        short: '弑',
+        cls: 'slave'
+      };
+    }
+    if (hasSlave) {
+      return {
+        draw: false,
+        stamp: '刑',
+        label: '市民处决奴隶',
+        detail: '市民处决奴隶 · 皇帝方胜',
+        side: 'emperor',
+        short: '刑',
+        cls: 'emperor'
+      };
+    }
+    return {
+      draw: false,
+      stamp: '避',
+      label: '皇帝击破市民',
+      detail: '皇帝击破市民 · 皇帝方胜',
+      side: 'emperor',
+      short: '避',
+      cls: 'emperor'
+    };
+  }
+
+
+  /* ------------------------------------------------------------
+     Game state flow
+     ------------------------------------------------------------ */
+  let cardUid = 0;
+  let curtainAction = null;
+  let toastTimer = null;
+  let modalReturnFocus = null;
+
+  function makeCard(type) {
+    cardUid += 1;
+    return { id: `c${cardUid}`, type };
+  }
+
+  function makeHand(role) {
+    const cards = [makeCard(role)];
+    for (let i = 0; i < 4; i += 1) cards.push(makeCard('citizen'));
+    return shuffle(cards);
+  }
+
+  function buildRoles(firstRole) {
+    const first = firstRole === 'emperor' || firstRole === 'slave' ? firstRole : 'emperor';
+    const second = opposite(first);
+    return [
+      first, first, first, second, second, second,
+      first, first, first, second, second, second
+    ];
+  }
+
+  function showGameScreen() {
+    D.titleScreen.hidden = true;
+    D.gameScreen.hidden = false;
+    state.screen = 'game';
+    window.scrollTo(0, 0);
+  }
+
+  function showTitleScreen() {
+    D.gameScreen.hidden = true;
+    D.titleScreen.hidden = false;
+    state.screen = 'title';
+    window.scrollTo(0, 0);
+  }
+
+  function goTitle() {
+    clearTimers();
+    if (state.modal) closeModal(false);
+    state.match = null;
+    state.selectedCardId = null;
+    curtainAction = null;
+    D.stageCurtain.hidden = true;
+    setStageInert(false);
+    showTitleScreen();
+    renderTitle();
+    D.screenReaderStatus.textContent = '';
+  }
+
+  function startNewMatch(difficulty = state.difficulty, options = {}) {
+    if (!DIFFICULTY[difficulty]) difficulty = 'normal';
+    if (state.modal) closeModal(false);
+    clearTimers();
+
+    const startRole = options.startRole === 'emperor' || options.startRole === 'slave'
+      ? options.startRole
+      : (random() < 0.5 ? 'emperor' : 'slave');
+
+    state.selectedCardId = null;
+    state.match = {
+      difficulty,
+      roles: buildRoles(startRole),
+      games: [],
+      chips: { player: 0, ai: 0 },
+      current: null,
+      phase: 'intro',
+      suddenDeath: false,
+      extraRole: null,
+      recorded: false
+    };
+
+    curtainAction = null;
+    D.stageCurtain.hidden = true;
+    setStageInert(false);
+    showGameScreen();
+    renderHud();
+    renderHands();
+    renderArena();
+    renderPhaseText();
+    renderLogs();
+    showInitialRoleCurtain(startRole);
+  }
+
+  function showInitialRoleCurtain(role) {
+    const label = roleLabel(role);
+    showCurtain({
+      kicker: '身份已定 · 十二局决胜',
+      seal: roleGlyph(role),
+      sealClass: role === 'slave' ? 'seal--slave' : 'seal--emperor',
+      title: `你执${label}`,
+      detail: role === 'emperor'
+        ? '让皇帝避开奴隶，或让市民处决奴隶。'
+        : '你唯一的胜机：让奴隶撞上皇帝。',
+      note: '前三局身份不变，之后双方互换；如此交替，共十二局。',
+      button: '落座',
+      action: () => {
+        hideCurtain();
+        beginCurrentGame();
+      }
+    });
+    playSfx('curtain');
+  }
+
+  function beginCurrentGame() {
+    const match = state.match;
+    if (!match || match.phase === 'ended') return;
+
+    const number = match.games.length + 1;
+    const playerRole = match.roles[number - 1] || (random() < 0.5 ? 'emperor' : 'slave');
+    const aiRole = opposite(playerRole);
+    const current = {
+      number,
+      playerRole,
+      aiRole,
+      playerHand: makeHand(playerRole),
+      aiHand: makeHand(aiRole),
+      aiTarget: 1,
+      round: 0,
+      rounds: [],
+      playerCard: null,
+      aiCard: null,
+      revealed: false,
+      result: null,
+      phase: 'dealing',
+      finished: false,
+      playerWon: false,
+      winningRole: null,
+      winnerSide: null,
+      stamp: null,
+      chipsAwarded: 0,
+      lead: null,
+      playerSpecialRound: null,
+      aiSpecialRound: null,
+      nextAction: null
+    };
+
+    current.aiTarget = chooseAiTarget(match, current);
+    match.current = current;
+    match.games.push(current);
+    match.phase = 'playing';
+    match.suddenDeath = number > MATCH_GAMES;
+
+    state.selectedCardId = null;
+    renderHud();
+    renderHands({ animate: true });
+    renderArena();
+    renderPhaseText();
+    renderLogs();
+    playSfx('deal');
+    D.screenReaderStatus.textContent = `第 ${number} 局开始。你执${roleLabel(playerRole)}。`;
+
+    later(() => {
+      if (state.match !== match || match.current !== current) return;
+      startRound();
+    }, 760);
+  }
+
+  function startRound() {
+    const match = state.match;
+    const current = match && match.current;
+    if (!current || current.finished || current.round >= 5) return;
+
+    current.round += 1;
+    current.revealed = false;
+    current.result = null;
+    current.playerCard = null;
+    current.aiCard = null;
+    state.selectedCardId = null;
+
+    const leaderRole = current.round % 2 === 1 ? 'emperor' : 'slave';
+    current.lead = current.playerRole === leaderRole ? 'player' : 'ai';
+    current.phase = current.lead === 'ai' ? 'ai-lead' : 'player-pick';
+
+    renderAll();
+
+    if (current.lead === 'ai') {
+      later(() => {
+        if (state.match !== match || match.current !== current || current.finished) return;
+        aiPlay(current);
+        current.phase = 'player-pick';
+        playSfx('place');
+        renderHands();
+        renderArena();
+        renderPhaseText();
+        focusPick();
+      }, 620 + random() * 520);
+    } else {
+      focusPick();
+    }
+  }
+
+  function commitPlayerCard() {
+    const match = state.match;
+    const current = match && match.current;
+    if (!current || current.finished || current.phase !== 'player-pick') return;
+
+    const card = current.playerHand.find(item => item.id === state.selectedCardId);
+    if (!card) return;
+
+    state.selectedCardId = null;
+    current.playerCard = card;
+    current.playerHand = current.playerHand.filter(item => item.id !== card.id);
+    current.phase = current.lead === 'player' ? 'ai-second' : 'reveal-pending';
+    playSfx('place');
+    renderHands();
+    renderArena();
+    renderPhaseText();
+
+    if (current.lead === 'player') {
+      later(() => {
+        if (state.match !== match || match.current !== current || current.finished) return;
+        aiPlay(current);
+        playSfx('place');
+        renderHands();
+        renderArena();
+        current.phase = 'reveal-pending';
+        renderPhaseText();
+        later(() => {
+          if (state.match !== match || match.current !== current || current.finished) return;
+          revealRound(current);
+        }, 260);
+      }, 560 + random() * 560);
+    } else {
+      later(() => {
+        if (state.match !== match || match.current !== current || current.finished) return;
+        revealRound(current);
+      }, 260);
+    }
+  }
+
+  function revealRound(current) {
+    current.revealed = true;
+    current.phase = 'revealing';
+    playSfx('flip');
+    renderArena();
+    renderPhaseText();
+
+    later(() => {
+      if (state.match && state.match.current === current && !current.finished) {
+        resolveRound(current);
+      }
+    }, 520);
+  }
+
+  function resolveRound(current) {
+    const outcome = determineOutcome(current.playerCard, current.aiCard);
+    current.result = outcome;
+    current.phase = 'resolved';
+
+    current.rounds.push({
+      round: current.round,
+      playerType: current.playerCard.type,
+      aiType: current.aiCard.type,
+      draw: outcome.draw,
+      winningRole: outcome.side,
+      label: outcome.label,
+      detail: outcome.detail,
+      stamp: outcome.stamp
+    });
+
+    if (!outcome.draw) {
+      current.playerWon = current.playerRole === outcome.side;
+      current.winnerSide = outcome.side;
+      current.winningRole = outcome.side;
+      current.stamp = outcome.stamp;
+      current.chipsAwarded = outcome.side === 'slave' ? 5 : 1;
+      if (current.playerCard.type !== 'citizen') current.playerSpecialRound = current.round;
+      if (current.aiCard.type !== 'citizen') current.aiSpecialRound = current.round;
+    }
+
+    markArenaResult(current);
+    renderPhaseText();
+    renderLogs();
+
+    if (outcome.draw) {
+      playSfx('draw');
+      later(() => {
+        if (state.match?.current !== current || current.finished) return;
+        current.playerCard = null;
+        current.aiCard = null;
+        current.revealed = false;
+        current.result = null;
+        current.phase = 'round-over';
+        state.selectedCardId = null;
+        startRound();
+      }, 1080);
+    } else {
+      if (outcome.side === 'slave') {
+        playSfx('slave');
+        shakeTable(520);
+      } else {
+        playSfx('emperor');
+        shakeTable(230);
+      }
+      later(() => {
+        if (state.match?.current !== current || current.finished) return;
+        finishGame(current);
+      }, 1500);
+    }
+  }
+
+  function finishGame(current) {
+    const match = state.match;
+    if (!match || current.finished) return;
+
+    current.finished = true;
+    current.phase = 'game-over';
+
+    if (current.playerWon) match.chips.player += current.chipsAwarded;
+    else match.chips.ai += current.chipsAwarded;
+
+    if (current.number < MATCH_GAMES) {
+      current.nextAction = 'continue';
+    } else if (current.number === MATCH_GAMES && !match.suddenDeath) {
+      if (match.chips.player === match.chips.ai) {
+        if (!match.extraRole) {
+          const extra = random() < 0.5 ? 'emperor' : 'slave';
+          match.extraRole = extra;
+          match.roles.push(extra);
+        }
+        current.nextAction = 'tiebreak';
+      } else {
+        current.nextAction = 'end';
+      }
+    } else {
+      current.nextAction = 'end';
+    }
+
+    match.phase = 'intermission';
+    renderHud();
+    renderLogs();
+    if (D.aiStatus) D.aiStatus.textContent = '本局结束';
+
+    const chipNode = current.playerWon ? D.playerChips : D.aiChips;
+    if (chipNode) {
+      chipNode.classList.remove('is-bumped');
+      void chipNode.offsetWidth;
+      chipNode.classList.add('is-bumped');
+      setTimeout(() => chipNode.classList.remove('is-bumped'), 620);
+    }
+
+    playSfx(current.playerWon ? 'win' : 'lose');
+    showGameResultCurtain(current);
+  }
+
+  function showGameResultCurtain(current) {
+    const match = state.match;
+    if (!match || !current.result) return;
+
+    const won = current.playerWon;
+    const side = current.result.side;
+    const isTiebreak = current.nextAction === 'tiebreak';
+    const isEnd = current.nextAction === 'end';
+    const kicker = current.nextAction === 'continue'
+      ? `第 ${current.number} 局 · 终局`
+      : (isTiebreak ? '十二局终了 · 筹码持平' : '赌局终了');
+
+    const detailSuffix = `${won ? '你' : '利根川'} +${current.chipsAwarded} 筹码`;
+    const detail = `${current.result.detail} · ${detailSuffix}`;
+
+    let note = '';
+    let button = '继续';
+    let action = () => {};
+
+    if (current.nextAction === 'continue') {
+      const nextNumber = current.number + 1;
+      const nextRole = match.roles[current.number] || opposite(current.playerRole);
+      const roleSwitch = nextRole !== current.playerRole;
+      note = `${roleSwitch ? '身份互换：' : ''}下一局你执${roleLabel(nextRole)}。当前筹码 你 ${match.chips.player} : ${match.chips.ai} 利根川。`;
+      button = `进入第 ${nextNumber} 局`;
+      action = () => {
+        hideCurtain();
+        beginCurrentGame();
+      };
+    } else if (isTiebreak) {
+      note = `加赛一局，身份由掷签决定：你执${roleLabel(match.extraRole)}。当前筹码 ${match.chips.player} : ${match.chips.ai}。`;
+      button = '进入加赛';
+      action = () => {
+        hideCurtain();
+        beginCurrentGame();
+      };
+    } else if (isEnd) {
+      const closing = current.number > MATCH_GAMES ? '加赛终了' : '十二局终了';
+      note = `${closing}。最终筹码：你 ${match.chips.player} : ${match.chips.ai} 利根川。`;
+      button = '查看最终结果';
+      action = () => {
+        hideCurtain();
+        openMatchResultModal();
+      };
+    }
+
+    showCurtain({
+      kicker,
+      seal: current.result.stamp,
+      sealClass: side === 'slave' ? 'seal--slave' : 'seal--emperor',
+      title: won ? '你拿下此局' : '利根川拿下此局',
+      detail,
+      note,
+      button,
+      action
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Curtain
+     ------------------------------------------------------------ */
+  function showCurtain(config) {
+    D.curtainKicker.textContent = config.kicker || '';
+    D.curtainSeal.textContent = config.seal || '皇';
+    D.curtainSeal.className = `curtain-seal${config.sealClass ? ` ${config.sealClass}` : ''}`;
+    D.curtainTitle.textContent = config.title || '';
+    D.curtainDetail.textContent = config.detail || '';
+    D.curtainNote.textContent = config.note || '';
+    D.curtainBtn.textContent = config.button || '继续';
+    curtainAction = config.action;
+    D.stageCurtain.hidden = false;
+    setStageInert(true);
+    D.screenReaderStatus.textContent = [config.title, config.detail, config.note].filter(Boolean).join(' ');
+
+    if (!state.modal) {
+      requestAnimationFrame(() => {
+        if (!D.stageCurtain.hidden) D.curtainBtn.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function hideCurtain() {
+    D.stageCurtain.hidden = true;
+    curtainAction = null;
+    setStageInert(false);
+  }
+
+  /* ------------------------------------------------------------
+     Toasts
+     ------------------------------------------------------------ */
+  function showToast(text) {
+    if (!D.toast) return;
+    D.toast.textContent = text;
+    D.toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => D.toast.classList.remove('is-visible'), 1700);
+  }
+
+  function toggleSound() {
+    state.sound = !state.sound;
+    store.write(LS_KEYS.sound, state.sound);
+    updateSoundButtons();
+    if (state.sound) {
+      AudioFX.arm();
+      playSfx('click');
+    }
+    showToast(state.sound ? '音效已开启' : '音效已关闭');
+  }
+
+  /* ------------------------------------------------------------
+     Modals
+     ------------------------------------------------------------ */
+  function closeModal(restoreFocus = true) {
+    if (!state.modal) return;
+    const info = state.modal;
+    state.modal = null;
+    D.modalRoot.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    D.titleScreen.inert = false;
+    D.gameScreen.inert = false;
+    if (restoreFocus) {
+      const target = modalReturnFocus;
+      if (target && target.isConnected && target.getClientRects().length) {
+        target.focus({ preventScroll: true });
+      }
+    }
+    modalReturnFocus = null;
+    void info;
+  }
+
+  function openModal(config) {
+    if (state.modal) closeModal(false);
+    modalReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const sizeClass = config.size === 'wide' ? ' modal--wide' : (config.size === 'small' ? ' modal--small' : '');
+    const typeClass = config.type === 'result' ? ' modal--result' : '';
+    const closeButton = config.closable
+      ? `<button class="icon-btn modal__close" type="button" data-modal-close aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>`
+      : '';
+    const kicker = config.kicker ? `<p class="modal__kicker">${config.kicker}</p>` : '';
+    const footer = config.footer ? `<footer class="modal__foot">${config.footer}</footer>` : '';
+
+    D.modalRoot.innerHTML = `<div class="modal-backdrop" data-modal-backdrop>
+      <section class="modal${sizeClass}${typeClass}" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+        <header class="modal__head">
+          <div>${kicker}<h2 class="modal__title" id="modalTitle">${config.title || ''}</h2></div>
+          ${closeButton}
+        </header>
+        <div class="modal__body">${config.body || ''}</div>
+        ${footer}
+      </section>
+    </div>`;
+
+    D.titleScreen.inert = true;
+    D.gameScreen.inert = true;
+    document.body.classList.add('modal-open');
+    state.modal = { type: config.type || 'generic', closable: config.closable !== false };
+
+    requestAnimationFrame(() => {
+      const target = D.modalRoot.querySelector('[data-autofocus]')
+        || D.modalRoot.querySelector('.modal__close')
+        || D.modalRoot.querySelector('.modal');
+      if (target) target.focus({ preventScroll: true });
+    });
+  }
+
+  function modalFocusables() {
+    return $$('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', D.modalRoot)
+      .filter(element => !element.inert && element.getClientRects().length > 0);
+  }
+
+  function handleModalAction(action) {
+    if (action === 'restart' || action === 'rematch') {
+      const difficulty = state.match ? state.match.difficulty : state.difficulty;
+      closeModal(false);
+      startNewMatch(difficulty);
+      return;
+    }
+    if (action === 'title') {
+      closeModal(false);
+      goTitle();
+      if (D.startBtn) requestAnimationFrame(() => D.startBtn.focus({ preventScroll: true }));
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Rules / log / pause / result content
+     ------------------------------------------------------------ */
+  function rulesHTML() {
+    return `<div class="rules">
+      <p class="rules-lead">十张牌，两种身份。皇帝想活下去，奴隶只想把皇帝拖进地狱。</p>
+      <div class="rules-grid">
+        <article class="rules-card"><h4>皇帝方</h4><p>1 张皇帝 + 4 张市民。</p></article>
+        <article class="rules-card"><h4>奴隶方</h4><p>1 张奴隶 + 4 张市民。</p></article>
+        <article class="rules-card"><h4>一局</h4><p>双方各 5 张手牌，轮流出牌。</p></article>
+      </div>
+
+      <section class="rules-section">
+        <h3><em>01</em>相克</h3>
+        <div class="rules-cycle" aria-label="相克关系">
+          <span class="cycle__node cycle__node--emperor">皇</span><span class="cycle__arrow">›</span>
+          <span class="cycle__node cycle__node--citizen">民</span><span class="cycle__arrow">›</span>
+          <span class="cycle__node cycle__node--slave">奴</span><span class="cycle__arrow">›</span>
+          <span class="cycle__node cycle__node--emperor">皇</span>
+        </div>
+        <table class="rules-table">
+          <thead><tr><th>翻牌结果</th><th>胜者</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>皇帝 × 市民</td><td class="win-emperor">皇帝方胜</td><td>皇帝安全出手，奴隶已无弑君之机。</td></tr>
+            <tr><td>市民 × 奴隶</td><td class="win-emperor">皇帝方胜</td><td>奴隶被市民处决。</td></tr>
+            <tr><td>奴隶 × 皇帝</td><td class="win-slave">奴隶方胜</td><td>弑君。奴隶方唯一的胜法。</td></tr>
+            <tr><td>市民 × 市民</td><td>和</td><td>双方弃牌，进入下一手。</td></tr>
+          </tbody>
+        </table>
+        <div class="rules-callout"><strong>只有一种情况是奴隶方胜：</strong>奴隶撞上皇帝。其余非和局，皇帝方胜。</div>
+      </section>
+
+      <section class="rules-section">
+        <h3><em>02</em>一局怎么打</h3>
+        <p>双方各持 5 张牌。每一手各打出一张，扣在桌上。第 1、3、5 手由皇帝方先落牌；第 2、4 手由奴隶方先落牌。后手落牌后，两张牌一起翻开。</p>
+        <p>牌一旦打出即作废。市民对市民：和局，双方弃牌并进入下一手。只要特殊牌出现，本局立刻结束并判定胜负，不会继续打完五手。</p>
+        <p>因此一局最多五手。如果前四手都是市民对市民，第五手双方只剩皇帝与奴隶——奴隶必胜。</p>
+      </section>
+
+      <section class="rules-section">
+        <h3><em>03</em>筹码与十二局赛制</h3>
+        <p>本局胜者获得筹码：<strong>皇帝方胜 +1</strong>，<strong>奴隶方胜 +5</strong>。十二局后，筹码多者赢下整场。</p>
+        <p>开局随机定身份：你先连续执皇帝（或奴隶）三局，随后双方互换；如此交替，共十二局。整场你与利根川各执皇帝、奴隶六轮。</p>
+        <p>十二局后若筹码相同，加赛一局；加赛身份由掷签决定，胜者直接拿下整场。</p>
+      </section>
+
+      <div class="rules-callout rules-callout--muted">电影里皇帝方占据压倒性优势，奴隶方的赔率约为五倍。这里把这种赔率写进筹码：奴隶方赢得少，但一次抵五次。</div>
+      <p class="rules-footnote">提示：你真正要决定的，是把特殊牌放在第几手。皇帝要避开奴隶，奴隶要把奴隶押在皇帝出手的那一手。</p>
+    </div>`;
+  }
+
+  function openRulesModal() {
+    openModal({
+      type: 'rules',
+      size: 'wide',
+      kicker: 'HOW TO PLAY',
+      title: '规则 · 奴隶与皇帝',
+      body: rulesHTML(),
+      footer: `<button class="btn btn--primary" type="button" data-modal-close data-autofocus>明白了</button>`,
+      closable: true
+    });
+  }
+
+  function openLogModal() {
+    openModal({
+      type: 'log',
+      size: 'wide',
+      kicker: 'RECORD',
+      title: '牌谱',
+      body: `<div class="log-list">${logHTML()}</div>`,
+      footer: `<button class="btn btn--primary" type="button" data-modal-close data-autofocus>关闭</button>`,
+      closable: true
+    });
+  }
+
+  function openPauseModal() {
+    if (!state.match) return;
+    const score = state.match
+      ? `当前筹码：你 ${state.match.chips.player} : ${state.match.chips.ai} 利根川`
+      : '';
+    openModal({
+      type: 'pause',
+      size: 'small',
+      kicker: 'GAME MENU',
+      title: '暂停',
+      body: `<div class="menu-actions">
+        <button class="menu-action" type="button" data-modal-close data-autofocus><span>继续对局</span><small>回到牌桌</small></button>
+        <button class="menu-action" type="button" data-modal-action="restart"><span>重新开始</span><small>清空本场筹码与牌谱</small></button>
+        <button class="menu-action menu-action--danger" type="button" data-modal-action="title"><span>返回标题</span><small>放弃当前对局</small></button>
+      </div>
+      <p class="menu-note">${score}</p>
+      <p class="menu-note">重新开始会重新掷签决定身份；对手强度保持不变。</p>`,
+      footer: '',
+      closable: true
+    });
+  }
+
+  function matchStats(match) {
+    let playerEmperorWins = 0;
+    let playerSlaveWins = 0;
+    let aiEmperorWins = 0;
+    let aiSlaveWins = 0;
+    match.games.forEach(game => {
+      if (!game.finished) return;
+      if (game.playerWon) {
+        if (game.playerRole === 'emperor') playerEmperorWins += 1;
+        else playerSlaveWins += 1;
+      } else if (game.playerRole === 'slave') {
+        aiEmperorWins += 1;
+      } else {
+        aiSlaveWins += 1;
+      }
+    });
+    return { playerEmperorWins, playerSlaveWins, aiEmperorWins, aiSlaveWins };
+  }
+
+  function matchResultHTML(match) {
+    const won = match.chips.player > match.chips.ai;
+    const stats = matchStats(match);
+    return `<div class="match-result">
+      <p class="match-result__verdict${won ? '' : ' is-loss'}">${won ? '你赢了' : '利根川赢了'}</p>
+      <p class="match-result__sub">${match.suddenDeath ? '加赛已分胜负' : '十二局终了'} · 筹码定输赢</p>
+      <div class="match-score" aria-label="最终筹码：你 ${match.chips.player} 比 ${match.chips.ai} 利根川">
+        <span class="match-score__side">你</span>
+        <span class="match-score__num${won ? ' is-win' : ''}">${match.chips.player}</span>
+        <span class="match-score__colon">:</span>
+        <span class="match-score__num${!won ? ' is-win' : ''}">${match.chips.ai}</span>
+        <span class="match-score__side">利根川</span>
+      </div>
+      <p class="match-score__unit">筹码</p>
+      <div class="match-breakdown">
+        <div class="match-breakdown__col">
+          <h4><span>你</span></h4>
+          <dl>
+            <dt>皇帝方胜</dt><dd>${stats.playerEmperorWins} 局</dd>
+            <dt>奴隶弑君</dt><dd>${stats.playerSlaveWins} 局</dd>
+          </dl>
+          <p class="match-breakdown__chips">总筹码 <strong>${match.chips.player}</strong></p>
+        </div>
+        <div class="match-breakdown__col">
+          <h4><span>利根川</span></h4>
+          <dl>
+            <dt>皇帝方胜</dt><dd>${stats.aiEmperorWins} 局</dd>
+            <dt>奴隶弑君</dt><dd>${stats.aiSlaveWins} 局</dd>
+          </dl>
+          <p class="match-breakdown__chips">总筹码 <strong>${match.chips.ai}</strong></p>
+        </div>
+      </div>
+      <p class="match-note">皇帝方胜 +1 · 奴隶方胜 +5 · 筹码多者胜</p>
+    </div>`;
+  }
+
+  function finalizeMatch(match) {
+    if (!match || match.recorded) return;
+    match.recorded = true;
+    state.record.matches += 1;
+    if (match.chips.player > match.chips.ai) state.record.wins += 1;
+    else state.record.losses += 1;
+    store.write(LS_KEYS.record, state.record);
+    renderTitle();
+  }
+
+  function openMatchResultModal() {
+    const match = state.match;
+    if (!match) return;
+    finalizeMatch(match);
+    openModal({
+      type: 'result',
+      kicker: match.suddenDeath ? 'MATCH OVER · 含加赛' : 'MATCH OVER · 十二局决胜',
+      title: '赌局终了',
+      body: matchResultHTML(match),
+      footer: `<button class="btn" type="button" data-modal-action="title">返回标题</button>
+        <button class="btn btn--primary" type="button" data-modal-action="rematch" data-autofocus>再战一场</button>`,
+      closable: false
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Input handlers
+     ------------------------------------------------------------ */
+  function handlePlayerHandClick(event) {
+    const target = event.target && event.target.closest ? event.target.closest('button[data-card-id]') : null;
+    if (!target || target.disabled) return;
+    const current = state.match && state.match.current;
+    if (!current || current.finished || current.phase !== 'player-pick') return;
+
+    const cardId = target.dataset.cardId;
+    const selecting = state.selectedCardId !== cardId;
+    state.selectedCardId = selecting ? cardId : null;
+    playSfx(selecting ? 'select' : 'click');
+    renderHands();
+    renderPhaseText();
+    requestAnimationFrame(() => {
+      const fresh = D.playerHand.querySelector(`button[data-card-id="${cardId}"]`);
+      if (fresh) fresh.focus({ preventScroll: true });
+    });
+  }
+
+  function selectCardAt(index) {
+    const current = state.match && state.match.current;
+    if (!current || current.finished || current.phase !== 'player-pick') return;
+    const card = current.playerHand[index];
+    if (!card) return;
+    state.selectedCardId = card.id;
+    playSfx('select');
+    renderHands();
+    renderPhaseText();
+    requestAnimationFrame(() => {
+      const fresh = D.playerHand.querySelector(`button[data-card-id="${card.id}"]`);
+      if (fresh) fresh.focus({ preventScroll: true });
+    });
+  }
+
+  function handleKeydown(event) {
+    if (event.defaultPrevented) return;
+
+    if (state.modal) {
+      if (event.key === 'Escape' && state.modal.closable) {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusables = modalFocusables();
+        if (!focusables.length) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey) {
+          if (active === first || !D.modalRoot.contains(active)) {
+            event.preventDefault();
+            last.focus({ preventScroll: true });
+          }
+        } else if (active === last || !D.modalRoot.contains(active)) {
+          event.preventDefault();
+          first.focus({ preventScroll: true });
+        }
+      }
+      return;
+    }
+
+    if (!D.stageCurtain.hidden) {
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        D.curtainBtn.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    if (event.key === 'Escape' && state.screen === 'game' && state.match) {
+      event.preventDefault();
+      openPauseModal();
+      return;
+    }
+
+    if (state.screen !== 'game' || !state.match) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (/^[1-5]$/.test(event.key)) {
+      event.preventDefault();
+      selectCardAt(Number(event.key) - 1);
+    }
+  }
+
+  function bindEvents() {
+    D.startBtn.addEventListener('click', () => {
+      AudioFX.arm();
+      playSfx('start');
+      startNewMatch(state.difficulty);
+    });
+
+    D.titleRulesBtn.addEventListener('click', openRulesModal);
+    D.rulesBtn.addEventListener('click', openRulesModal);
+    D.logBtn.addEventListener('click', openLogModal);
+    D.menuBtn.addEventListener('click', openPauseModal);
+
+    D.playerHand.addEventListener('click', handlePlayerHandClick);
+    D.playBtn.addEventListener('click', commitPlayerCard);
+
+    D.curtainBtn.addEventListener('click', () => {
+      if (state.modal) return;
+      const action = curtainAction;
+      if (typeof action !== 'function') return;
+      curtainAction = null;
+      action();
+    });
+
+    D.difficultyGroup.addEventListener('click', event => {
+      const button = event.target.closest ? event.target.closest('[data-difficulty]') : null;
+      if (!button || state.screen !== 'title' || state.modal) return;
+      selectDifficulty(button.dataset.difficulty);
+    });
+
+    D.difficultyGroup.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      if (state.screen !== 'title' || state.modal) return;
+      event.preventDefault();
+      const order = ['easy', 'normal', 'hard'];
+      const currentIndex = Math.max(0, order.indexOf(state.difficulty));
+      const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+      const next = order[(currentIndex + direction + order.length) % order.length];
+      selectDifficulty(next);
+      const button = D.difficultyGroup.querySelector(`[data-difficulty="${next}"]`);
+      if (button) button.focus({ preventScroll: true });
+    });
+
+    D.modalRoot.addEventListener('click', event => {
+      if (!state.modal) return;
+      const target = event.target;
+      if (target && target.classList && target.classList.contains('modal-backdrop')) {
+        if (state.modal.closable) closeModal();
+        return;
+      }
+      const closeButton = target && target.closest ? target.closest('[data-modal-close]') : null;
+      if (closeButton) {
+        closeModal();
+        return;
+      }
+      const actionButton = target && target.closest ? target.closest('[data-modal-action]') : null;
+      if (actionButton) handleModalAction(actionButton.dataset.modalAction);
+    });
+
+    document.addEventListener('click', event => {
+      const target = event.target && event.target.closest ? event.target.closest('[data-sound-toggle]') : null;
+      if (target) toggleSound();
+    });
+
+    document.addEventListener('keydown', handleKeydown);
+
+    window.addEventListener('pointerdown', () => AudioFX.arm(), { once: true, passive: true });
+    window.addEventListener('keydown', () => AudioFX.arm(), { once: true });
+  }
+
+  /* ------------------------------------------------------------
+     Debug API (only with ?debug in the URL)
+     ------------------------------------------------------------ */
+  function setupDebug() {
+    window.__ecard = {
+      getState() {
+        return state;
+      },
+      startAs(role) {
+        if (role !== 'emperor' && role !== 'slave') return false;
+        closeModal(false);
+        startNewMatch(state.difficulty, { startRole: role });
+        return true;
+      },
+      setAiTarget(value) {
+        const current = state.match && state.match.current;
+        if (!current) return false;
+        const number = Number(value);
+        if (!Number.isFinite(number)) return false;
+        current.aiTarget = clamp(Math.round(number), 1, 5);
+        return current.aiTarget;
+      },
+      forceNextAiTarget(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return false;
+        debugNextAiTarget = clamp(Math.round(number), 1, 5);
+        return debugNextAiTarget;
+      },
+      selectCard(type) {
+        const current = state.match && state.match.current;
+        if (!current || current.phase !== 'player-pick') return false;
+        const card = current.playerHand.find(item => item.type === type);
+        if (!card) return false;
+        state.selectedCardId = card.id;
+        renderHands();
+        renderPhaseText();
+        return true;
+      },
+      dismissCurtain() {
+        if (state.modal || D.stageCurtain.hidden) return false;
+        D.curtainBtn.click();
+        return true;
+      },
+      clickPlay() {
+        if (state.modal || !D.stageCurtain.hidden || D.playBtn.disabled) return false;
+        D.playBtn.click();
+        return true;
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------ */
+  function init() {
+    cacheDom();
+    loadSettings();
+    renderHero();
+    renderTitle();
+    bindEvents();
+    if (debugMode) setupDebug();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+</body>
+</html>
